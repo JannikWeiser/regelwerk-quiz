@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Regelwerk</title>
+  <meta name="robots" content="noindex">
+  <link rel="stylesheet" href="styles.css">
+  <script>try{var p=JSON.parse(localStorage.getItem("rwq.prefs.v1")||"{}");if(p.theme)document.documentElement.setAttribute("data-theme",p.theme);}catch(e){}</script>
+  <style>
+    body { min-height: 100vh; background: var(--surface-2); }
+    .vbar {
+      position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+      padding: 8px 12px; background: var(--surface); border-bottom: 1px solid var(--border); box-shadow: var(--shadow);
+    }
+    .vbar .title { font-weight: 700; font-size: .95rem; flex: 1 1 160px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .vbar .grp { display: inline-flex; align-items: center; gap: 4px; }
+    .vbar input { width: 3.6em; text-align: center; font: inherit; padding: 6px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--text); }
+    .vbar .ghost { min-height: 40px; min-width: 40px; }
+    .vbar a.ghost { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
+    #pages { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 16px 8px 40px; }
+    .pg { position: relative; background: #fff; box-shadow: var(--shadow); border-radius: 4px; overflow: hidden; }
+    .pg canvas { display: block; width: 100%; height: 100%; }
+    .pg.target { outline: 3px solid var(--accent); outline-offset: 3px; }
+    .pg .num { position: absolute; right: 8px; bottom: 6px; font-size: .75rem; color: #666; background: rgba(255,255,255,.8); padding: 0 6px; border-radius: 6px; }
+    .msg { padding: 40px 16px; text-align: center; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="vbar" role="toolbar">
+    <button class="ghost small" id="close" type="button" aria-label="Schließen">✕</button>
+    <span class="title" id="title"></span>
+    <span class="grp">
+      <button class="ghost small" id="prev" type="button" aria-label="Vorherige Seite">‹</button>
+      <input id="pageInput" inputmode="numeric" aria-label="Seite"> <span id="pageCount" class="muted small"></span>
+      <button class="ghost small" id="next" type="button" aria-label="Nächste Seite">›</button>
+    </span>
+    <span class="grp">
+      <button class="ghost small" id="zoomOut" type="button" aria-label="Verkleinern">−</button>
+      <button class="ghost small" id="zoomIn" type="button" aria-label="Vergrößern">+</button>
+    </span>
+    <a class="ghost small" id="download" download aria-label="PDF herunterladen" title="PDF herunterladen">⤓</a>
+  </div>
+  <div id="pages"><p class="msg" id="msg">…</p></div>
+
+  <script src="vendor/pdfjs/pdf.min.js"></script>
+  <script>
+  (function () {
+    "use strict";
+    var DOCS = {
+      dav: { file: "regelwerke/dav-regelwerk-27.1.pdf", title: "Nationales Regelwerk Klettern 27.1" },
+      cr: { file: "regelwerke/wc-competition-rules-2026.pdf", title: "World Climbing Competition Rules 2026" },
+      er: { file: "regelwerke/wc-event-regulations-2026.pdf", title: "World Climbing Event Regulations 2026" },
+      errata: { file: "regelwerke/wc-errata-2026-04-01.pdf", title: "World Climbing Amendments & Errata (1 April 2026)" },
+      eys: { file: "regelwerke/wce-youth-series-2026.pdf", title: "World Climbing Europe Youth Series Regulations 2026" },
+      eych: { file: "regelwerke/wce-youth-championship-2026.pdf", title: "World Climbing Europe Youth Championship Regulations 2026" }
+    };
+    var prefs = {}; try { prefs = JSON.parse(localStorage.getItem("rwq.prefs.v1") || "{}"); } catch (e) {}
+    var en = prefs.lang ? prefs.lang === "en" : !/^de\b/i.test((navigator.languages && navigator.languages[0]) || navigator.language || "");
+    var T = en
+      ? { close: "Close", page: "Page", of: "of", prev: "Previous page", next: "Next page", zin: "Zoom in", zout: "Zoom out", dl: "Download PDF", load: "Loading rulebook…", err: "The rulebook could not be loaded.", unknown: "Unknown document." }
+      : { close: "Schließen", page: "Seite", of: "von", prev: "Vorherige Seite", next: "Nächste Seite", zin: "Vergrößern", zout: "Verkleinern", dl: "PDF herunterladen", load: "Regelwerk wird geladen …", err: "Das Regelwerk konnte nicht geladen werden.", unknown: "Unbekanntes Dokument." };
+    document.documentElement.lang = en ? "en" : "de";
+    [["close", "close"], ["prev", "prev"], ["next", "next"], ["zoomIn", "zin"], ["zoomOut", "zout"], ["download", "dl"]].forEach(function (x) {
+      var el = document.getElementById(x[0]); el.setAttribute("aria-label", T[x[1]]); el.title = T[x[1]];
+    });
+    document.getElementById("pageInput").setAttribute("aria-label", T.page);
+
+    var params = new URLSearchParams(location.search);
+    var doc = DOCS[params.get("doc")];
+    var target = Math.max(1, parseInt(params.get("page"), 10) || 1);
+    var msg = document.getElementById("msg");
+    var pagesEl = document.getElementById("pages");
+
+    function close() {
+      if (window.parent !== window) window.parent.postMessage({ type: "rwq-close-viewer" }, location.origin);
+      else if (history.length > 1) history.back();
+      else location.href = "./";
+    }
+    document.getElementById("close").addEventListener("click", close);
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape") close(); });
+
+    if (!doc) { msg.textContent = T.unknown; return; }
+    document.title = doc.title;
+    document.getElementById("title").textContent = doc.title;
+    document.getElementById("download").href = doc.file;
+    msg.textContent = T.load;
+
+    pdfjsLib.GlobalWorkerOptions.workerSrc = "vendor/pdfjs/pdf.worker.min.js";
+    var pdf, scale = 1, baseWidth = 0, slots = [], rendered = {};
+    var input = document.getElementById("pageInput");
+    var pinned = target; // bis zur ersten Nutzeraktion auf der Zielseite bleiben
+    ["wheel", "touchstart", "keydown", "mousedown"].forEach(function (e) { window.addEventListener(e, function () { pinned = null; }, { passive: true }); });
+
+    function fitScale() {
+      var avail = Math.min(pagesEl.clientWidth - 16, 1000);
+      return avail / baseWidth;
+    }
+
+    function layout() {
+      slots.forEach(function (s) {
+        s.el.style.width = Math.floor(s.w * scale) + "px";
+        s.el.style.height = Math.floor(s.h * scale) + "px";
+      });
+      rendered = {};
+      slots.forEach(function (s) { var c = s.el.querySelector("canvas"); if (c) c.remove(); });
+      observe();
+    }
+
+    function render(n) {
+      if (rendered[n]) return;
+      rendered[n] = true;
+      pdf.getPage(n).then(function (page) {
+        var dpr = Math.min(window.devicePixelRatio || 1, 2);
+        var vp = page.getViewport({ scale: scale * dpr });
+        var canvas = document.createElement("canvas");
+        canvas.width = Math.floor(vp.width); canvas.height = Math.floor(vp.height);
+        slots[n - 1].el.insertBefore(canvas, slots[n - 1].el.firstChild);
+        page.render({ canvasContext: canvas.getContext("2d"), viewport: vp }).promise.then(function () { if (pinned) goTo(pinned); });
+      });
+    }
+
+    var io;
+    function observe() {
+      if (io) io.disconnect();
+      io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) {
+          var n = +e.target.dataset.n;
+          if (e.isIntersecting) { render(n); if (n > 1) render(n - 1); if (n < slots.length) render(n + 1); }
+        });
+      }, { rootMargin: "600px 0px" });
+      slots.forEach(function (s) { io.observe(s.el); });
+    }
+
+    function currentPage() {
+      var mid = window.scrollY + window.innerHeight / 3, cur = 1;
+      slots.forEach(function (s) { if (s.el.offsetTop <= mid) cur = +s.el.dataset.n; });
+      return cur;
+    }
+    function goTo(n, smooth) {
+      n = Math.min(Math.max(1, n), slots.length);
+      var top = slots[n - 1].el.offsetTop - document.querySelector(".vbar").offsetHeight - 8;
+      window.scrollTo({ top: top, behavior: smooth ? "smooth" : "auto" });
+      input.value = n;
+    }
+    window.addEventListener("scroll", function () { if (document.activeElement !== input) input.value = currentPage(); }, { passive: true });
+    input.addEventListener("change", function () { goTo(parseInt(input.value, 10) || 1, true); });
+    document.getElementById("prev").addEventListener("click", function () { goTo(currentPage() - 1, true); });
+    document.getElementById("next").addEventListener("click", function () { goTo(currentPage() + 1, true); });
+    function zoom(f) {
+      var cur = currentPage();
+      scale = Math.min(Math.max(scale * f, 0.4), 4);
+      layout(); goTo(cur);
+    }
+    document.getElementById("zoomIn").addEventListener("click", function () { zoom(1.25); });
+    document.getElementById("zoomOut").addEventListener("click", function () { zoom(0.8); });
+
+    pdfjsLib.getDocument({ url: doc.file, disableRange: true, disableStream: true }).promise.then(function (p) {
+      pdf = p;
+      document.getElementById("pageCount").textContent = T.of + " " + pdf.numPages;
+      return pdf.getPage(1);
+    }).then(function (first) {
+      var vp = first.getViewport({ scale: 1 });
+      baseWidth = vp.width;
+      pagesEl.innerHTML = "";
+      var sizes = [];
+      for (var i = 1; i <= pdf.numPages; i++) sizes.push({ w: vp.width, h: vp.height });
+      sizes.forEach(function (sz, i) {
+        var el = document.createElement("div");
+        el.className = "pg"; el.dataset.n = i + 1;
+        el.innerHTML = '<span class="num">' + (i + 1) + "</span>";
+        pagesEl.appendChild(el);
+        slots.push({ el: el, w: sz.w, h: sz.h });
+      });
+      scale = fitScale();
+      layout();
+      target = Math.min(target, pdf.numPages);
+      slots[target - 1].el.classList.add("target");
+      requestAnimationFrame(function () { goTo(target); });
+      var t;
+      window.addEventListener("resize", function () { clearTimeout(t); t = setTimeout(function () { var c = pinned || currentPage(); scale = fitScale(); layout(); goTo(c); }, 200); });
+    }).catch(function () { msg.textContent = T.err; });
+  })();
+  </script>
+</body>
+</html>

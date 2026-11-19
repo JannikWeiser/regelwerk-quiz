@@ -64,7 +64,7 @@
       back: "Zurück", startExam: "Prüfung starten", startLearn: "Los geht's",
       noReview: "Keine Fragen zum Wiederholen",
       caseStudy: "Fallbeispiel", multi: "Mehrere Antworten richtig – wähle alle zutreffenden.",
-      right: "Richtig!", partly: "Nicht ganz.", wrong: "Leider falsch.", ref: "Regelverweis",
+      right: "Richtig!", partly: "Nicht ganz.", wrong: "Leider falsch.", ref: "Regelverweis", installTitle: "Offline nutzen", installText: "Installiere das Quiz als App – dann funktionieren Fragen, Regelwerke und dein Fortschritt auch ohne Internet.", installBtn: "Als App installieren", installIos: "Auf dem iPhone/iPad: in Safari auf „Teilen“ tippen und „Zum Home-Bildschirm“ wählen.", installDone: "Offline verfügbar", updateReady: "Neue Version verfügbar.", updateBtn: "Aktualisieren", openRef: (x, p) => `${x} im Regelwerk öffnen (Seite ${p})`, viewerTitle: "Regelwerk",
       check: "Antwort prüfen", next: "Nächste Frage", results: "Auswertung", prev: "Zurück", fwd: "Weiter", submit: "Abgeben",
       keys: (n, exam) => `Tasten 1–${n} wählen · Enter ${exam ? "weiter" : "prüfen / weiter"}`,
       navAria: "Fragenübersicht", qAria: (i, done) => `Frage ${i}${done ? ", beantwortet" : ""}`,
@@ -121,7 +121,7 @@
       back: "Back", startExam: "Start exam", startLearn: "Let's go",
       noReview: "No questions to review",
       caseStudy: "Case study", multi: "More than one answer is correct – select all that apply.",
-      right: "Correct!", partly: "Not quite.", wrong: "Incorrect.", ref: "Rule reference",
+      right: "Correct!", partly: "Not quite.", wrong: "Incorrect.", ref: "Rule reference", installTitle: "Use offline", installText: "Install the quiz as an app – questions, rulebooks and your progress then work without internet.", installBtn: "Install app", installIos: "On iPhone/iPad: tap “Share” in Safari and choose “Add to Home Screen”.", installDone: "Available offline", updateReady: "A new version is available.", updateBtn: "Update", openRef: (x, p) => `Open ${x} in the rulebook (page ${p})`, viewerTitle: "Rulebook",
       check: "Check answer", next: "Next question", results: "Results", prev: "Back", fwd: "Next", submit: "Submit",
       keys: (n, exam) => `Keys 1–${n} to select · Enter to ${exam ? "continue" : "check / continue"}`,
       navAria: "Question overview", qAria: (i, done) => `Question ${i}${done ? ", answered" : ""}`,
@@ -387,8 +387,17 @@
         <div class="legend"><span><i style="background:var(--ok)"></i>${t.legendOk}</span><span><i style="background:var(--bad);opacity:.75"></i>${t.legendBad}</span><span>${t.legendLocal}</span></div>
         ${last ? `<h3 style="margin-top:18px">${t.lastRuns}</h3><ul class="small muted" style="margin:0;padding-left:18px">${last}</ul>` : ""}
       </div>
+      ${installCard()}
     `;
 
+    const ib = document.getElementById("installBtn");
+    if (ib) ib.addEventListener("click", async () => {
+      if (!installEvt) return;
+      installEvt.prompt();
+      await installEvt.userChoice.catch(() => {});
+      installEvt = null;
+      renderHome();
+    });
     app.querySelectorAll('input[name="rb"]').forEach((cb) => cb.addEventListener("change", () => {
       const chosen = [...app.querySelectorAll('input[name="rb"]:checked')].map((x) => x.value);
       if (!chosen.length) { cb.checked = true; toast(t.minOneRb); return; }
@@ -568,7 +577,7 @@
         <div class="feedback ${item.correct ? "ok" : "bad"}" role="status">
           <div class="verdict">${item.correct ? t.right : multi ? t.partly : t.wrong}</div>
           <p lang="${ql}">${esc(q.e)}</p>
-          <span class="ref">${t.ref}: <b lang="${ql}">${esc(q.r)}</b></span>
+          <span class="ref">${t.ref}: <b lang="${ql}">${refHtml(q)}</b></span>
         </div>`;
     }
 
@@ -724,7 +733,7 @@
           <ul class="ans">${ans}</ul>
           ${it.sel.length ? "" : `<p class="small muted">${t.notAnswered}</p>`}
           <p class="small" lang="${ql}">${esc(q.e)}</p>
-          <span class="ref">${t.ref}: <b lang="${ql}">${esc(q.r)}</b></span>
+          <span class="ref">${t.ref}: <b lang="${ql}">${refHtml(q)}</b></span>
         </details>`;
     }).join("");
 
@@ -764,8 +773,97 @@
     focusMain();
   }
 
+  // ---------- Installation / Offline ----------
+  let installEvt = null;
+  const standalone = () => window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+  const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  window.addEventListener("beforeinstallprompt", (ev) => {
+    ev.preventDefault();
+    installEvt = ev;
+    if (rerender === renderHome && !session) { const y = window.scrollY; renderHome(); window.scrollTo({ top: y }); }
+  });
+  window.addEventListener("appinstalled", () => { installEvt = null; if (rerender === renderHome) renderHome(); });
+  function installCard() {
+    if (standalone()) return "";
+    let action;
+    if (installEvt) action = `<button class="btn" type="button" id="installBtn">${t.installBtn}</button>`;
+    else if (isIos) action = `<p class="small muted">${t.installIos}</p>`;
+    else return "";
+    return `
+      <div class="section-title"><h2>${t.installTitle}</h2></div>
+      <div class="card install-card"><p>${t.installText}</p>${action}</div>`;
+  }
+  if ("serviceWorker" in navigator && location.protocol !== "file:") {
+    navigator.serviceWorker.register("sw.js").then((reg) => {
+      const offer = (w) => {
+        if (!w || document.querySelector(".update-toast")) return;
+        const el = document.createElement("div");
+        el.className = "update-toast"; el.setAttribute("role", "status");
+        el.innerHTML = `<span>${t.updateReady}</span><button class="btn small" type="button">${t.updateBtn}</button>`;
+        el.querySelector("button").addEventListener("click", () => { updateClicked = true; (reg.waiting || w).postMessage("skipWaiting"); el.remove(); });
+        document.body.appendChild(el);
+      };
+      if (reg.waiting && navigator.serviceWorker.controller) offer(reg.waiting);
+      reg.addEventListener("updatefound", () => {
+        const w = reg.installing;
+        w && w.addEventListener("statechange", () => { if (w.state === "installed" && navigator.serviceWorker.controller) offer(w); });
+      });
+    }).catch(() => {});
+    let reloaded = false, updateClicked = false;
+    const hadController = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.addEventListener("controllerchange", () => {
+      if (reloaded || !hadController) return; reloaded = true;
+      if (session && !session.finished && !updateClicked) return; // laufende Sitzung nicht ungefragt unterbrechen
+      location.reload();
+    });
+  }
+
+  // ---------- Regelverweise → PDF ----------
+  function refHtml(q) {
+    const segs = (window.REF_LINKS || {})[q.id];
+    if (!segs) return esc(q.r);
+    return segs.map(([txt, doc, page]) => doc
+      ? `<a class="reflink" href="viewer.html?doc=${doc}&amp;page=${page}" data-doc="${doc}" data-page="${page}" title="${esc(t.openRef(txt, page))}">${esc(txt)}</a>`
+      : esc(txt)).join("");
+  }
+  let viewerReturn = null;
+  function openViewer(doc, page, from) {
+    closeViewer();
+    viewerReturn = from;
+    const wrap = document.createElement("div");
+    wrap.className = "viewer-modal";
+    wrap.id = "viewerModal";
+    wrap.setAttribute("role", "dialog");
+    wrap.setAttribute("aria-modal", "true");
+    wrap.setAttribute("aria-label", t.viewerTitle);
+    wrap.innerHTML = `<iframe src="viewer.html?doc=${encodeURIComponent(doc)}&page=${encodeURIComponent(page)}" title="${esc(t.viewerTitle)}"></iframe>`;
+    wrap.addEventListener("click", (ev) => { if (ev.target === wrap) closeViewer(); });
+    document.body.appendChild(wrap);
+    document.body.classList.add("modal-open");
+    const fr = wrap.querySelector("iframe");
+    fr.addEventListener("load", () => fr.contentWindow && fr.contentWindow.focus());
+  }
+  function closeViewer() {
+    const m = document.getElementById("viewerModal");
+    if (!m) return;
+    m.remove();
+    document.body.classList.remove("modal-open");
+    if (viewerReturn && document.contains(viewerReturn)) viewerReturn.focus({ preventScroll: true });
+    viewerReturn = null;
+  }
+  document.addEventListener("click", (ev) => {
+    const a = ev.target.closest && ev.target.closest("a.reflink");
+    if (!a || ev.metaKey || ev.ctrlKey || ev.shiftKey) return;
+    ev.preventDefault();
+    openViewer(a.dataset.doc, a.dataset.page, a);
+  });
+  window.addEventListener("message", (ev) => {
+    if (ev.origin === location.origin && ev.data && ev.data.type === "rwq-close-viewer") closeViewer();
+  });
+
   // ---------- Keyboard ----------
   document.addEventListener("keydown", (ev) => {
+    if (document.getElementById("viewerModal")) { if (ev.key === "Escape") closeViewer(); return; }
     if (!session || session.finished) return;
     if (ev.target.closest && ev.target.closest("input, textarea, select")) return;
     if (ev.metaKey || ev.ctrlKey || ev.altKey) return;

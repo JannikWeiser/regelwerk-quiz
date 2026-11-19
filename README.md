@@ -4,7 +4,7 @@ Live: https://quiz.comptools.cloud (GitHub Pages, Custom Domain; DNS: CNAME bei 
 
 Lern- und Prüfungsquiz für Schiedsrichterinnen und Schiedsrichter. Oberfläche zweisprachig (DE/EN, Voreinstellung nach Browsersprache); die Fragen bleiben in der Sprache ihres Regelwerks. Vor dem Start wählt man, aus welchen Regelwerken Fragen kommen:
 
-- **Nationales Regelwerk Klettern 2027 (DAV)** – Fragen auf Deutsch (`data/lead.js`, `boulder.js`, `speed.js`, `teamspeed.js`, `allgemein.js`)
+- **Nationales Regelwerk Klettern 2027 (DAV, offizielle Fassung 27.1)** – Fragen auf Deutsch (`data/lead.js`, `boulder.js`, `speed.js`, `teamspeed.js`, `allgemein.js`)
 - **World Climbing Rules 2026** (Competition Rules, Event Regulations v3, Errata 1 April 2026) – Fragen auf Englisch (`data/wc_*.js`)
 - **World Climbing Europe 2026** (Youth Series und Youth Championship Regulations) – Fragen auf Englisch (`data/wce.js`)
 
@@ -19,6 +19,16 @@ Die Fragen liegen in `data/*.js`. Jede Frage hat Antwortoptionen (`o`), die Indi
 Jede Frage hat zusätzlich das Regelwerk (`rb`: `dav`, `wc`, `wce`; Standard `dav`).
 
 Inoffizielles Lernangebot. Verbindlich sind allein die jeweils veröffentlichten Regelwerke.
+
+## Regelwerke, Verweise und Offline-Nutzung
+
+- `regelwerke/` enthält die veröffentlichten PDFs (DAV 27.1, WC Competition Rules, Event Regulations, Errata, WCE Youth Series/Championship). Der Judge Guide wird nicht veröffentlicht.
+- `viewer.html?doc=<dav|cr|er|errata|eys|eych>&page=<n>` zeigt ein PDF mit pdf.js (`vendor/pdfjs`, Apache 2.0) und springt zur Seite. Klick auf einen Regelverweis in der Auflösung öffnet den Viewer im Quiz.
+- `data/links.js` ordnet jedem Verweis die PDF-Seite zu – erzeugt mit `python3 tools/build_links.py` (braucht `pdftotext`). Nach neuen Fragen oder neuen PDFs erneut ausführen.
+- Offline/App: `manifest.webmanifest` + `sw.js` (Service Worker, speichert alle Dateien inkl. PDFs). `sw.js` wird mit `python3 tools/build_sw.py` erzeugt – **vor jedem Veröffentlichen ausführen**, sonst bekommen installierte Apps die Änderungen nicht.
+- `node tools/check.js` prüft alle Fragen (IDs, Antworten, Einstufung, Verweis-Links).
+
+Fortschritt und „Schwächen wiederholen“ werden pro Gerät im Browser gespeichert (localStorage).
 
 ## Schwierigkeit
 

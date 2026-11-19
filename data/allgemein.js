@@ -34,7 +34,7 @@
 
   add({ id: "G08", k: [0, 1, 1], cat: "W", c: true, q: "Ein Athlet will mit Knee Pad in den Boulder einsteigen. Was gilt?",
     o: ["Nicht erlaubt: Knee Pads sind verboten, sofern die Wettkampfbestimmungen sie nicht zulassen", "Erlaubt: Knee Pads sind zulässig, solange sie nicht klebrig beschichtet sind", "Erlaubt: Knee Pads sind zulässig, wenn der Boulderschiedsrichter vorher zustimmt", "Erlaubt: Knee Pads sind zulässig, aber nur in der Finalrunde"],
-    a: [0], e: "Handschuhe und Knee Pads sind untersagt, wenn die Wettkampfbestimmungen sie nicht ausdrücklich erlauben.", r: "AR §3.4(B)" });
+    a: [0], e: "Handschuhe und Knee Pads sind untersagt, wenn die Wettkampfbestimmungen sie nicht ausdrücklich erlauben. Bei einem Verstoß soll eine Sanktion verhängt werden.", r: "AR §3.4(B) mit Anmerkung" });
 
   add({ id: "G09", k: [1, 1, 0], cat: "W", c: true, q: "Eine Athletin hat einen Tape-Verband und eine elastische Kompressionsbandage am Unterarm. Erlaubt?",
     o: ["Ja, Kompressionsbandagen und kinesiologisches Tape sind zur Vorbeugung oder Behandlung von Verletzungen erlaubt", "Nein, außer Schuhen, Gurt, Chalk und Helm ist keine weitere Ausrüstung am Körper erlaubt", "Nur das Tape ist erlaubt, Kompressionsbandagen gelten als unzulässige Hilfsmittel", "Nur mit ärztlichem Attest, das vor dem Wettkampf beim Jury-Präsidenten vorliegt"],
@@ -221,12 +221,12 @@
     a: [0], e: "Grundsätzlich darf in On-Sight-Runden kein Teammitglied ohne Genehmigung des JP elektronische Kommunikationsgeräte im Wettkampfbereich nutzen. Ausnahme: Coaches in der Coaching Zone, wenn sie damit nicht mit den Athleten kommunizieren.", r: "WB §4.3 mit Anmerkung" });
 
   add({ id: "G54", k: [0, 0, 0], cat: "W", q: "Wo müssen Kletterer ihre Startnummer tragen?",
-    o: ["Auf der Rückseite ihres Oberteils", "Am Klettergurt", "Auf der Vorderseite des Oberteils", "Am Chalkbag"],
-    a: [0], e: "Die Startnummer gehört auf die Rückseite des Oberteils.", r: "WB §5.3" });
+    o: ["Auf der Rückseite ihres Oberteils oder ihrer Hose", "Auf der Vorderseite ihres Oberteils oder ihrer Hose", "Am Klettergurt, gut sichtbar von hinten", "Am Chalkbag oder am Klettergurt"],
+    a: [0], e: "Die Startnummer gehört auf die Rückseite des Oberteils oder der Hose.", r: "WB §5.3" });
 
   add({ id: "G70", k: [0, 0, 0], cat: "W", q: "Wann müssen Kletterer ihre Startnummer tragen?",
     o: ["In der Call Zone und auf dem Field of Play", "Nur auf dem Field of Play", "Im gesamten Wettkampfbereich, auch beim Aufwärmen", "Nur bei der Siegerehrung"],
-    a: [0], e: "Die Startnummer ist in der Call Zone und auf dem Field of Play zu tragen, jeweils auf der Rückseite des Oberteils.", r: "WB §5.3" });
+    a: [0], e: "Die Startnummer ist in der Call Zone und auf dem Field of Play zu tragen, jeweils auf der Rückseite des Oberteils oder der Hose.", r: "WB §5.3" });
 
   add({ id: "G55", k: [0, 0, 1], cat: "J", q: "Welche Zeitvorgaben gelten für Aufwärmbereich und Isolationszone?",
     o: ["Der Aufwärmbereich öffnet spätestens 90 Minuten (niemals später als 60 Minuten) vor Start of Play", "Die Isolationszone schließt spätestens 30 Minuten vor Start of Play", "Zwischen Finalistenpräsentation und dem ersten Versuch liegen mindestens 2 Minuten", "Der Aufwärmbereich öffnet frühestens 30 Minuten vor Start of Play"],
@@ -259,6 +259,10 @@
   add({ id: "G62", k: [0, 2, 1], cat: "O", c: true, q: "Bei einem DJC-Wettkampf liegen 2 Athleten gemeinsam auf Platz 2. Wie viele Cup-Ranglistenpunkte bekommt jeder (Platz 2 = 80, Platz 3 = 65)?",
     o: ["72", "73", "80", "72,5"],
     a: [0], e: "Gleichplatzierte erhalten den Durchschnitt der betroffenen Plätze, auf ganze Zahlen abgerundet: (80 + 65) / 2 = 72,5, also 72.", r: "WB §7.10" });
+
+  add({ id: "G71", k: [1, 1, 1], cat: "O", c: true, q: "Ein Medaillengewinner erscheint ohne Genehmigung nicht zur Siegerehrung. Was gilt?",
+    o: ["Seine Medaille wird nicht nachgereicht, und der Verstoß soll mit Disziplinarmaßnahmen belegt werden", "Seine Medaille wird nachgereicht, eine Disziplinarmaßnahme ist nicht vorgesehen", "Seine Medaille geht an den Nächstplatzierten, eine Disziplinarmaßnahme ist nicht vorgesehen", "Seine Medaille wird nicht nachgereicht, eine Disziplinarmaßnahme ist aber ausgeschlossen"],
+    a: [0], e: "Alle Medaillengewinner müssen an der Siegerehrung teilnehmen, außer der Event Delegate genehmigt eine Ausnahme. Verstöße sollen mit Disziplinarmaßnahmen belegt werden. Medaillen, Pokale und Preise werden Abwesenden nicht nachgereicht, Preise verbleiben beim Veranstalter.", r: "WB §8.1, §8.4" });
 
   add({ id: "G63", k: [0, 0, 1], cat: "O", q: "Was gilt für Medaillen bei Gleichplatzierungen und bei Abwesenheit von der Siegerehrung?",
     o: ["Medaillen werden bei Gleichplatzierung mehrfach vergeben, Preisgelder aufsummiert und geteilt", "Medaillen und Preise gibt es nur für Anwesende, sie werden nicht nachgereicht", "Bei Gleichplatzierung entscheidet das Los, wer die Medaille bekommt", "Abwesende bekommen ihre Medaille und ihr Preisgeld nachträglich per Post"],

@@ -329,3 +329,16 @@ input[type="range"] { width: 100%; accent-color: var(--accent); }
 .lang-switch button + button { border-left: 1px solid var(--border); }
 .lang-switch button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
 .lang-switch button:hover:not([aria-pressed="true"]) { color: var(--text); background: var(--surface); }
+
+/* Regelverweis-Links und PDF-Viewer */
+a.reflink { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
+a.reflink:hover { text-decoration-thickness: 2px; }
+body.modal-open { overflow: hidden; }
+.viewer-modal { position: fixed; inset: 0; z-index: 100; background: rgba(0,0,0,.55); display: flex; align-items: stretch; justify-content: center; padding: 16px; }
+.viewer-modal iframe { width: 100%; max-width: 1100px; height: 100%; border: 0; border-radius: 12px; background: var(--surface); box-shadow: 0 10px 40px rgba(0,0,0,.35); }
+@media (max-width: 640px) { .viewer-modal { padding: 0; } .viewer-modal iframe { border-radius: 0; max-width: none; } }
+
+/* Installationshinweis */
+.install-card { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; justify-content: space-between; }
+.install-card p { margin: 0; flex: 1 1 240px; }
+.update-toast { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 90; background: var(--surface); color: var(--text); border: 1px solid var(--border); box-shadow: var(--shadow); border-radius: 12px; padding: 10px 14px; display: flex; gap: 10px; align-items: center; max-width: calc(100% - 32px); }

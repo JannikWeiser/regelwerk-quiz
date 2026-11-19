@@ -154,7 +154,7 @@
 
   add({ id: "L38", k: [0, 0, 1], cat: "J", q: "Wie und wann wird eine Flash-Route im Lead demonstriert?",
     o: ["Mindestens 60 Minuten vor dem geplanten Start of Play, als Video oder, falls nicht möglich, live", "Unmittelbar vor dem ersten Versuch, ausschließlich als Live-Demonstration an der Wand", "Am Vortag im Technical Meeting, als Video für die Teamoffiziellen", "Gar nicht, denn Flash bedeutet, dass es keine Informationen zur Route gibt"],
-    a: [0], e: "Die Routendemonstration gibt es mindestens 60 Minuten vor dem Start of Play, bevorzugt als Video (Download, Stream oder Dauerschleife im Aufwärmbereich), sonst live.", r: "Anhang A §4.7" });
+    a: [0], e: "Die Routendemonstration gibt es mindestens 60 Minuten vor dem Start of Play, bevorzugt als Video (Download oder Stream, optimalerweise am Vorabend, alternativ Dauerschleife im Aufwärmbereich), sonst live.", r: "Anhang A §4.7" });
 
   add({ id: "L39", k: [0, 1, 1], cat: "W", c: true, q: "In einer On-Sight-Runde verlässt eine Athletin nach Schließung der Isolationszone ohne Erlaubnis die Iso, um etwas aus dem Auto zu holen. Was gilt?",
     o: ["Sie ist nicht startberechtigt und wird als DNS gewertet", "Sie erhält eine Verwarnung (Gelbe Karte) und darf starten", "Sie startet als Letzte der Runde", "Das ist erlaubt, solange sie die Route nicht gesehen hat"],
