@@ -4,7 +4,7 @@
 Die Cache-Version ist ein Hash über alle Dateien – nach jeder Änderung
 einfach erneut ausführen:  python3 tools/build_sw.py
 """
-import hashlib, json, pathlib
+import hashlib, json, pathlib, sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PATTERNS = ["index.html", "viewer.html", "impressum.html", "datenschutz.html", "styles.css", "app.js",
@@ -47,5 +47,11 @@ self.addEventListener("fetch", (ev) => {{
   );
 }});
 """
+if "--check" in sys.argv:
+    cur = (ROOT / "sw.js").read_text(encoding="utf-8") if (ROOT / "sw.js").exists() else ""
+    if cur != sw:
+        sys.exit("sw.js ist veraltet – bitte tools/build.sh ausführen.")
+    print(f"sw.js aktuell (Version {version})")
+    sys.exit(0)
 (ROOT / "sw.js").write_text(sw, encoding="utf-8")
 print(f"sw.js: {len(assets)} Dateien, Version {version}")

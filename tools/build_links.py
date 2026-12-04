@@ -292,6 +292,8 @@ for (const f of ['lead','boulder','speed','teamspeed','allgemein','wc_lead','wc_
 console.log(JSON.stringify(window.QUESTIONS.map(q=>({id:q.id,r:q.r,rb:q.rb||'dav'}))));
 """
     res = subprocess.run(["node", "-e", js], capture_output=True, text=True, cwd=ROOT)
+    if res.returncode != 0:
+        sys.exit("Fragendateien konnten nicht geladen werden:\n" + res.stderr)
     return json.loads(res.stdout)
 
 
@@ -316,6 +318,8 @@ def main():
         print("NICHT AUFGELÖST:")
         for u in unresolved:
             print("  ", u)
+        return 1
+    return 0
 
 
 if __name__ == "__main__":

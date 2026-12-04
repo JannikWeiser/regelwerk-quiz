@@ -26,9 +26,12 @@ for (const q of Q) {
   byGroup[g] = (byGroup[g] || 0) + 1;
 }
 
-if (window.REF_LINKS) {
+const linksFile = path.join(root, "data", "links.js");
+if (fs.existsSync(linksFile)) eval(fs.readFileSync(linksFile, "utf8"));
+if (!window.REF_LINKS) fail("data/links.js", "fehlt – tools/build.sh ausführen");
+else {
   const missing = Q.filter((q) => !window.REF_LINKS[q.id]).map((q) => q.id);
-  if (missing.length) console.log("ohne Verweis-Links:", missing.join(" "));
+  if (missing.length) fail("data/links.js", "veraltet, ohne Verweis-Links: " + missing.join(" ") + " – tools/build.sh ausführen");
 }
 
 console.log("Fragen:", Q.length, byGroup);

@@ -1,0 +1,18 @@
+# Sicherheitsnetz: prüft bei jedem Push, ob Fragen gültig und die erzeugten
+# Dateien (data/links.js, sw.js) aktuell sind. Schlägt fehl, wenn jemand
+# tools/build.sh vergessen hat (z. B. bei Änderungen direkt auf GitHub).
+name: Prüfen
+on: [push, pull_request, workflow_dispatch]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -q && sudo apt-get install -y -q poppler-utils
+      - name: Verweis-Links neu erzeugen und vergleichen
+        run: |
+          python3 tools/build_links.py
+          git diff --exit-code data/links.js || { echo "::error::data/links.js ist veraltet – lokal 'sh tools/build.sh' ausführen und committen."; exit 1; }
+      - run: node tools/check.js
+      - name: sw.js aktuell?
+        run: python3 tools/build_sw.py --check

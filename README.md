@@ -24,9 +24,28 @@ Inoffizielles Lernangebot. Verbindlich sind allein die jeweils veröffentlichten
 
 - `regelwerke/` enthält die veröffentlichten PDFs (DAV 27.1, WC Competition Rules, Event Regulations, Errata, WCE Youth Series/Championship). Der Judge Guide wird nicht veröffentlicht.
 - `viewer.html?doc=<dav|cr|er|errata|eys|eych>&page=<n>` zeigt ein PDF mit pdf.js (`vendor/pdfjs`, Apache 2.0) und springt zur Seite. Klick auf einen Regelverweis in der Auflösung öffnet den Viewer im Quiz.
-- `data/links.js` ordnet jedem Verweis die PDF-Seite zu – erzeugt mit `python3 tools/build_links.py` (braucht `pdftotext`). Nach neuen Fragen oder neuen PDFs erneut ausführen.
-- Offline/App: `manifest.webmanifest` + `sw.js` (Service Worker, speichert alle Dateien inkl. PDFs). `sw.js` wird mit `python3 tools/build_sw.py` erzeugt – **vor jedem Veröffentlichen ausführen**, sonst bekommen installierte Apps die Änderungen nicht.
-- `node tools/check.js` prüft alle Fragen (IDs, Antworten, Einstufung, Verweis-Links).
+- `data/links.js` ordnet jedem Verweis die PDF-Seite zu (erzeugt, nicht von Hand bearbeiten).
+- Offline/App: `manifest.webmanifest` + `sw.js` (Service Worker, speichert alle Dateien inkl. PDFs; erzeugt, nicht von Hand bearbeiten).
+
+## Vor jedem Veröffentlichen: `sh tools/build.sh`
+
+```bash
+sh tools/build.sh
+```
+
+Führt nacheinander aus und bricht bei jedem Fehler ab:
+
+1. `python3 tools/build_links.py` – Regelverweise → PDF-Seiten (`data/links.js`)
+2. `node tools/check.js` – prüft alle Fragen (IDs, Antworten, Einstufung, Verweis-Links)
+3. `python3 tools/build_sw.py` – Offline-Cache (`sw.js`); ohne diesen Schritt bekommen installierte Apps die Änderungen nicht
+
+Voraussetzungen: `python3`, `node`, `pdftotext`/`pdfinfo` (`brew install poppler`).
+
+Abgesichert dreifach:
+
+- **Pre-Commit-Hook** (`.githooks/pre-commit`) führt `tools/build.sh` vor jedem Commit aus und nimmt die erzeugten Dateien mit. Einmal pro Klon aktivieren: `git config core.hooksPath .githooks`
+- **GitHub Action** (`.github/workflows/check.yml`) prüft nach jedem Push, ob Fragen gültig und `data/links.js`/`sw.js` aktuell sind – auch bei Änderungen direkt auf GitHub.
+- `python3 tools/build_sw.py --check` meldet, ob `sw.js` veraltet ist.
 
 Fortschritt und „Schwächen wiederholen“ werden pro Gerät im Browser gespeichert (localStorage).
 
