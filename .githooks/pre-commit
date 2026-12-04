@@ -1,5 +1,5 @@
 #!/bin/sh
-# Führt vor jedem Commit tools/build.sh aus und nimmt die erzeugten Dateien mit.
+# Führt vor jedem Commit tools/build.sh aus (Fragen bündeln, Verweis-Links, Prüfung, sw.js).
+# Bricht den Commit ab, wenn die Fragen fehlerhaft sind.
 # Aktivieren (einmal pro Klon):  git config core.hooksPath .githooks
 sh tools/build.sh || { echo "Commit abgebrochen: tools/build.sh ist fehlgeschlagen."; exit 1; }
-git add data/links.js sw.js

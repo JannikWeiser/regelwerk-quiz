@@ -1,0 +1,39 @@
+# Baut und veröffentlicht das Quiz bei jedem Push auf main – auch bei Änderungen aus dem
+# Admin-Bereich (comptools-admin). tools/build.sh erzeugt data/questions.js, data/links.js
+# und sw.js; schlägt die Prüfung fehl, bleibt die bisherige Version online.
+name: Veröffentlichen
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -q && sudo apt-get install -y -q poppler-utils
+      - run: sh tools/build.sh
+      - name: Nur auszuliefernde Dateien sammeln
+        run: |
+          mkdir _site
+          cp -R index.html viewer.html impressum.html datenschutz.html styles.css app.js sw.js manifest.webmanifest CNAME icons regelwerke vendor _site/
+          mkdir _site/data && cp data/questions.js data/links.js _site/data/
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

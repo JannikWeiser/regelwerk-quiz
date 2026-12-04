@@ -4,9 +4,9 @@ Live: https://quiz.comptools.cloud (GitHub Pages, Custom Domain; DNS: CNAME bei 
 
 Lern- und Prüfungsquiz für Schiedsrichterinnen und Schiedsrichter. Oberfläche zweisprachig (DE/EN, Voreinstellung nach Browsersprache); die Fragen bleiben in der Sprache ihres Regelwerks. Vor dem Start wählt man, aus welchen Regelwerken Fragen kommen:
 
-- **Nationales Regelwerk Klettern 2027 (DAV, offizielle Fassung 27.1)** – Fragen auf Deutsch (`data/lead.js`, `boulder.js`, `speed.js`, `teamspeed.js`, `allgemein.js`)
-- **World Climbing Rules 2026** (Competition Rules, Event Regulations v3, Errata 1 April 2026) – Fragen auf Englisch (`data/wc_*.js`)
-- **World Climbing Europe 2026** (Youth Series und Youth Championship Regulations) – Fragen auf Englisch (`data/wce.js`)
+- **Nationales Regelwerk Klettern 2027 (DAV, offizielle Fassung 27.1)** – Fragen auf Deutsch (`data/questions/lead.json`, `boulder`, `speed`, `teamspeed`, `allgemein`)
+- **World Climbing Rules 2026** (Competition Rules, Event Regulations v3, Errata 1 April 2026) – Fragen auf Englisch (`data/questions/wc_*.json`)
+- **World Climbing Europe 2026** (Youth Series und Youth Championship Regulations) – Fragen auf Englisch (`data/questions/wce.json`)
 
 - **Lernen:** sofortige Auflösung mit Erklärung und Regelverweis
 - **Prüfung:** Bereiche, Anzahl, Zeitlimit und Bestehensgrenze frei wählbar
@@ -14,9 +14,9 @@ Lern- und Prüfungsquiz für Schiedsrichterinnen und Schiedsrichter. Oberfläche
 
 Bereiche: Lead, Boulder, Speed, Team Speed und Allgemeine Regeln.
 
-Die Fragen liegen in `data/*.js`. Jede Frage hat Antwortoptionen (`o`), die Indizes der richtigen Antworten (`a`), eine Erklärung (`e`) und einen Regelverweis (`r`).
+Die Fragen liegen in `data/questions/*.json` (eine Frage pro Zeile). Jede Frage hat Antwortoptionen (`o`), die Indizes der richtigen Antworten (`a`), eine Erklärung (`e`) und einen Regelverweis (`r`).
 
-Jede Frage hat zusätzlich das Regelwerk (`rb`: `dav`, `wc`, `wce`; Standard `dav`).
+Jede Frage hat zusätzlich das Regelwerk (`rb`: `dav`, `wc`, `wce`), den Bereich (`d`), optional `c: true` (Fallbeispiel) und `hidden: true` (ausgeblendet).
 
 Inoffizielles Lernangebot. Verbindlich sind allein die jeweils veröffentlichten Regelwerke.
 
@@ -27,7 +27,7 @@ Inoffizielles Lernangebot. Verbindlich sind allein die jeweils veröffentlichten
 - `data/links.js` ordnet jedem Verweis die PDF-Seite zu (erzeugt, nicht von Hand bearbeiten).
 - Offline/App: `manifest.webmanifest` + `sw.js` (Service Worker, speichert alle Dateien inkl. PDFs; erzeugt, nicht von Hand bearbeiten).
 
-## Vor jedem Veröffentlichen: `sh tools/build.sh`
+## Bauen und Veröffentlichen
 
 ```bash
 sh tools/build.sh
@@ -35,17 +35,21 @@ sh tools/build.sh
 
 Führt nacheinander aus und bricht bei jedem Fehler ab:
 
-1. `python3 tools/build_links.py` – Regelverweise → PDF-Seiten (`data/links.js`)
-2. `node tools/check.js` – prüft alle Fragen (IDs, Antworten, Einstufung, Verweis-Links)
-3. `python3 tools/build_sw.py` – Offline-Cache (`sw.js`); ohne diesen Schritt bekommen installierte Apps die Änderungen nicht
+1. `node tools/build_questions.js` – bündelt `data/questions/*.json` zu `data/questions.js` (ohne ausgeblendete Fragen)
+2. `python3 tools/build_links.py` – Regelverweise → PDF-Seiten (`data/links.js`); nicht auflösbare Verweise werden gemeldet und erscheinen ohne Link
+3. `node tools/check.js` – prüft alle Fragen (IDs, Antworten, Einstufung, Verweis-Links)
+4. `python3 tools/build_sw.py` – Offline-Cache (`sw.js`); ohne diesen Schritt bekommen installierte Apps die Änderungen nicht
 
-Voraussetzungen: `python3`, `node`, `pdftotext`/`pdfinfo` (`brew install poppler`).
+Voraussetzungen: `python3`, `node`, `pdftotext`/`pdfinfo` (`brew install poppler`). Lokal testen: `node tools/serve.mjs` → http://localhost:8765
 
-Abgesichert dreifach:
+Damit das nie vergessen wird:
 
-- **Pre-Commit-Hook** (`.githooks/pre-commit`) führt `tools/build.sh` vor jedem Commit aus und nimmt die erzeugten Dateien mit. Einmal pro Klon aktivieren: `git config core.hooksPath .githooks`
-- **GitHub Action** (`.github/workflows/check.yml`) prüft nach jedem Push, ob Fragen gültig und `data/links.js`/`sw.js` aktuell sind – auch bei Änderungen direkt auf GitHub.
-- `python3 tools/build_sw.py --check` meldet, ob `sw.js` veraltet ist.
+- **Veröffentlichen macht GitHub selbst:** `.github/workflows/deploy.yml` führt bei jedem Push auf `main` `sh tools/build.sh` aus und veröffentlicht erst danach (GitHub Pages, Quelle „GitHub Actions“). Schlägt die Prüfung fehl, bleibt die bisherige Version online. Die erzeugten Dateien stehen deshalb nicht im Git.
+- **Pre-Commit-Hook** (`.githooks/pre-commit`) führt `tools/build.sh` vor jedem lokalen Commit aus und bricht bei Fehlern ab. Einmal pro Klon aktivieren: `git config core.hooksPath .githooks`
+
+## Admin-Bereich
+
+Fragen bearbeiten, anlegen, ausblenden und löschen: https://comptools-admin.klettern.workers.dev (unauffälliger Punkt „·“ in der Fußzeile hinter „Datenschutz“). Eigenes Repo `comptools-admin`. Änderungen landen als Commit in `data/questions/*.json`, die Action veröffentlicht sie nach 1–2 Minuten.
 
 Fortschritt und „Schwächen wiederholen“ werden pro Gerät im Browser gespeichert (localStorage).
 

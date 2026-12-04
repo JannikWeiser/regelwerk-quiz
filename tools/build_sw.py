@@ -8,7 +8,7 @@ import hashlib, json, pathlib, sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PATTERNS = ["index.html", "viewer.html", "impressum.html", "datenschutz.html", "styles.css", "app.js",
-            "manifest.webmanifest", "data/*.js", "regelwerke/*.pdf", "vendor/pdfjs/*.js", "icons/*"]
+            "manifest.webmanifest", "data/questions.js", "data/links.js", "regelwerke/*.pdf", "vendor/pdfjs/*.js", "icons/*"]
 
 files = sorted({p.relative_to(ROOT).as_posix() for pat in PATTERNS for p in ROOT.glob(pat) if p.is_file()})
 h = hashlib.sha256()

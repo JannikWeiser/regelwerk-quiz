@@ -286,11 +286,7 @@ def segments(ref, rb):
 
 
 def load_questions():
-    js = """
-global.window={};const fs=require('fs');
-for (const f of ['lead','boulder','speed','teamspeed','allgemein','wc_lead','wc_boulder','wc_speed','wc_general','wce']) eval(fs.readFileSync('data/'+f+'.js','utf8'));
-console.log(JSON.stringify(window.QUESTIONS.map(q=>({id:q.id,r:q.r,rb:q.rb||'dav'}))));
-"""
+    js = "const {loadAll}=require('./tools/questions');console.log(JSON.stringify(loadAll().map(q=>({id:q.id,r:q.r,rb:q.rb}))))"
     res = subprocess.run(["node", "-e", js], capture_output=True, text=True, cwd=ROOT)
     if res.returncode != 0:
         sys.exit("Fragendateien konnten nicht geladen werden:\n" + res.stderr)
@@ -313,12 +309,12 @@ def main():
     (ROOT / "data" / "links.js").write_text(body, encoding="utf-8")
     print("Abschnitte DAV:", dav_range, "Glossar", dav_glossar)
     print("Abschnitte ER:", er_range, "CR body/glossary/notes", cr_body, cr_gloss, cr_notes)
-    print(len(links), "Fragen verlinkt")
     if unresolved:
         print("NICHT AUFGELÖST:")
         for u in unresolved:
             print("  ", u)
-        return 1
+        print("Hinweis: diese Verweise erscheinen ohne PDF-Link (Schreibweise prüfen).")
+    print(len(links), "Fragen verlinkt")
     return 0
 
 

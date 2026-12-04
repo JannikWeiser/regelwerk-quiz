@@ -8,17 +8,23 @@ sh tools/build.sh
 
 Das Skript führt in fester Reihenfolge aus und bricht bei jedem Fehler ab:
 
-1. `python3 tools/build_links.py` – Regelverweise → PDF-Seiten (`data/links.js`)
-2. `node tools/check.js` – Fragen prüfen (inkl. Vollständigkeit von `data/links.js`)
-3. `python3 tools/build_sw.py` – Offline-Cache (`sw.js`, Version = Hash über alle Dateien)
+1. `node tools/build_questions.js` – Fragen bündeln (`data/questions.js`, ohne ausgeblendete)
+2. `python3 tools/build_links.py` – Regelverweise → PDF-Seiten (`data/links.js`)
+3. `node tools/check.js` – Fragen prüfen (inkl. Vollständigkeit von `data/links.js`)
+4. `python3 tools/build_sw.py` – Offline-Cache (`sw.js`, Version = Hash über alle Dateien)
 
 - Ohne Schritt 1 fehlen neue Fragen die PDF-Links; ohne Schritt 3 bekommen installierte Apps (PWA) keine Änderungen.
 - Der Pre-Commit-Hook `.githooks/pre-commit` führt das automatisch aus. Nach einem frischen Klon einmal aktivieren: `git config core.hooksPath .githooks` – vor dem Commit prüfen, dass `git config core.hooksPath` `.githooks` ausgibt.
-- `.github/workflows/check.yml` prüft auf GitHub nach jedem Push, ob alles aktuell ist. Nach dem Push den Lauf ansehen (`gh run list -L 1`).
-- `data/links.js` und `sw.js` nie von Hand bearbeiten.
+- Veröffentlicht wird ausschließlich über `.github/workflows/deploy.yml` (GitHub Pages, Quelle „GitHub Actions“): Die Action führt `sh tools/build.sh` aus und lädt nur die auszuliefernden Dateien hoch. Schlägt die Prüfung fehl, bleibt die alte Version online. Nach dem Push den Lauf ansehen: `gh run list -L 1 --workflow deploy.yml`.
+- Erzeugte Dateien (`data/questions.js`, `data/links.js`, `sw.js`) sind nicht im Git (siehe `.gitignore`) und werden nie von Hand bearbeitet.
+- Neue Datei, die ausgeliefert werden soll? In `deploy.yml` (Schritt „Nur auszuliefernde Dateien sammeln“) **und** in `tools/build_sw.py` (`PATTERNS`) eintragen.
+- Lokal testen: `sh tools/build.sh && node tools/serve.mjs` → http://localhost:8765
 
 ## Inhalt
 
+- Quelle der Fragen: `data/questions/*.json` (eine Frage pro Zeile). Diese Dateien bearbeitet auch der Admin-Bereich (Repo `comptools-admin`, Ordner `~/Desktop/Claude/Comptools_Admin`) per GitHub-API – vor eigenen Änderungen immer `git pull`.
+- Gemeinsame Regeln (Dateien, Felder) in `tools/questions.js` und `tools/check.js`; der Admin-Worker (`src/worker.js`) enthält dieselben Regeln – bei Änderungen dort mitziehen.
 - Quelle DAV: offizielle Fassung 27.1 (`regelwerke/dav-regelwerk-27.1.pdf`). Entwurfs-PDFs und Judge Guide werden nicht veröffentlicht.
 - Feld `stufe` ist eine Entscheidung des Projektinhabers – nicht ohne Rückfrage ändern.
+- Feld `hidden: true` = ausgeblendet (nicht ausgeliefert, bleibt gespeichert).
 - Fragen bleiben in der Sprache ihres Regelwerks (DAV deutsch, World Climbing englisch).

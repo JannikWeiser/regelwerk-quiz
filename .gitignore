@@ -1,1 +1,5 @@
 .DS_Store
+# Erzeugt von tools/build.sh – nicht committen
+data/questions.js
+data/links.js
+sw.js
