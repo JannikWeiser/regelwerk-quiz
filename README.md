@@ -16,7 +16,7 @@ Bereiche: Lead, Boulder, Speed, Team Speed und Allgemeine Regeln.
 
 Die Fragen liegen in `data/questions/*.json` (eine Frage pro Zeile). Jede Frage hat Antwortoptionen (`o`), die Indizes der richtigen Antworten (`a`), eine Erklärung (`e`) und einen Regelverweis (`r`).
 
-Jede Frage hat zusätzlich das Regelwerk (`rb`: `dav`, `wc`, `wce`), den Bereich (`d`), optional `c: true` (Fallbeispiel) und `hidden: true` (ausgeblendet).
+Jede Frage hat zusätzlich das Regelwerk (`rb`: `dav`, `wc`, `wce`), den Bereich (`d`), optional `c: true` (Fallbeispiel), `hidden: true` (ausgeblendet) und `v` (Video, siehe unten).
 
 Inoffizielles Lernangebot. Verbindlich sind allein die jeweils veröffentlichten Regelwerke.
 
@@ -46,6 +46,13 @@ Damit das nie vergessen wird:
 
 - **Veröffentlichen macht GitHub selbst:** `.github/workflows/deploy.yml` führt bei jedem Push auf `main` `sh tools/build.sh` aus und veröffentlicht erst danach (GitHub Pages, Quelle „GitHub Actions“). Schlägt die Prüfung fehl, bleibt die bisherige Version online. Die erzeugten Dateien stehen deshalb nicht im Git.
 - **Pre-Commit-Hook** (`.githooks/pre-commit`) führt `tools/build.sh` vor jedem lokalen Commit aus und bricht bei Fehlern ab. Einmal pro Klon aktivieren: `git config core.hooksPath .githooks`
+
+## Videofragen
+
+- Eine Frage mit `"v": {"f": "quiz/<uuid>.mp4", "from": 2, "to": 8}` ist eine Videofrage (`from`/`to` optional, Sekunden). Sonst gleiche Felder wie Textfragen; Regelwerk und Bereich wie gewohnt.
+- Videos liegen im Videospeicher des Admin-Bereichs (Cloudflare R2) und werden von `https://comptools-admin.klettern.workers.dev/media/…` geladen – **nur online**, nicht im Offline-Cache. Lokal (`localhost`) kommen sie vom lokalen Admin-Worker (`http://localhost:8787`).
+- Im Quiz: Auswahl „Fragenart“ mit Schaltern **Textfragen** / **Videofragen** (beide = gemischt), zusätzlich Bereiche und Schwierigkeit wie gewohnt. Erscheint erst, wenn es Videofragen im gewählten Regelwerk gibt. Offline ist „Videofragen“ gesperrt; scheitert ein Video, erscheint ein Hinweis.
+- Das Video bleibt beim Antworten erhalten (läuft weiter), „Szene erneut abspielen“ springt zum Start des Ausschnitts.
 
 ## Admin-Bereich
 

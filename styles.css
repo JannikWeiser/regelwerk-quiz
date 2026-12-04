@@ -346,3 +346,10 @@ body.modal-open { overflow: hidden; }
 /* Unauffälliger Zugang zum Admin-Bereich */
 .footer a.admin-link { color: var(--muted); opacity: .35; text-decoration: none; padding: 0 4px; }
 .footer a.admin-link:hover, .footer a.admin-link:focus-visible { opacity: 1; }
+
+/* Videofragen (nur online) */
+.tag.video { background: var(--accent-soft, color-mix(in srgb, var(--accent) 14%, var(--surface))); color: var(--accent); }
+.qvideo { margin: 4px 0 14px; }
+.qvideo video { display: block; width: 100%; max-height: 60vh; background: #000; border-radius: 10px; }
+.qvideo figcaption { margin-top: 6px; }
+.video-off { margin: 0; padding: 12px 14px; border-radius: 10px; background: var(--warn-soft); color: var(--text); font-size: .92rem; }

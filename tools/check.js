@@ -29,6 +29,12 @@ for (const q of Q) {
   if (q.stufe !== undefined && ![1, 2, 3].includes(q.stufe)) fail(q.id, "stufe ungültig");
   if (q.c !== undefined && typeof q.c !== "boolean") fail(q.id, "c muss true/false sein");
   if (q.hidden !== undefined && typeof q.hidden !== "boolean") fail(q.id, "hidden muss true/false sein");
+  if (q.v !== undefined) {
+    // Videofrage: Datei im Videospeicher (R2) des Admin-Bereichs, optional Ausschnitt from/to in Sekunden
+    if (!q.v || !/^quiz\/[a-f0-9-]{36}\.(mp4|webm|mov)$/.test(q.v.f || "")) fail(q.id, "v.f (Videodatei) ungültig");
+    for (const x of ["from", "to"]) if (q.v && q.v[x] !== undefined && !(typeof q.v[x] === "number" && q.v[x] >= 0)) fail(q.id, `v.${x} ungültig`);
+    if (q.v && q.v.from !== undefined && q.v.to !== undefined && q.v.to <= q.v.from) fail(q.id, "v.to muss nach v.from liegen");
+  }
   const g = q.rb + ":" + q.d;
   byGroup[g] = (byGroup[g] || 0) + 1;
 }

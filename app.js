@@ -59,8 +59,13 @@
       areas: "Bereiche", difficulty: "Schwierigkeit", count: "Anzahl Fragen", timeLimit: "Zeitlimit", noLimit: "ohne",
       passMark: "Bestehensgrenze", all: "alle", unseen: "Bisher unbeantwortete Fragen zuerst",
       multiNote: "Bei Mehrfachauswahl zählt eine Frage nur dann als richtig, wenn genau alle richtigen Antworten gewählt sind.",
-      pool: (n, want) => `${n} Fragen verfügbar${want > n ? `, es werden alle ${n} gestellt` : ""}.`,
-      poolEmpty: "Bitte mindestens einen Bereich und eine Schwierigkeit wählen.",
+      pool: (n, want) => (n === 1 ? "1 Frage verfügbar" : `${n} Fragen verfügbar`) + (want > n ? (n === 1 ? ", sie wird gestellt" : `, es werden alle ${n} gestellt`) : "") + ".",
+      poolEmpty: "Bitte mindestens eine Fragenart, einen Bereich und eine Schwierigkeit wählen.",
+      kinds: "Fragenart", kindText: "Textfragen", kindVideo: "Videofragen",
+      kindHint: "Beide gewählt = gemischt. Videofragen brauchen eine Internetverbindung.",
+      kindOffline: "Du bist offline – Videofragen sind nur mit Internetverbindung verfügbar.",
+      videoTag: "Video", videoReplay: "Szene erneut abspielen",
+      videoOffline: "Das Video lässt sich gerade nicht laden. Videos gibt es nur online – bitte mit dem Internet verbinden.",
       back: "Zurück", startExam: "Prüfung starten", startLearn: "Los geht's",
       noReview: "Keine Fragen zum Wiederholen",
       caseStudy: "Fallbeispiel", multi: "Mehrere Antworten richtig – wähle alle zutreffenden.",
@@ -116,8 +121,13 @@
       areas: "Areas", difficulty: "Difficulty", count: "Number of questions", timeLimit: "Time limit", noLimit: "none",
       passMark: "Pass mark", all: "all", unseen: "Unanswered questions first",
       multiNote: "Multiple-answer questions only count as correct if exactly all correct answers are selected.",
-      pool: (n, want) => `${n} questions available${want > n ? `; all ${n} will be asked` : ""}.`,
-      poolEmpty: "Please select at least one area and one difficulty level.",
+      pool: (n, want) => (n === 1 ? "1 question available" : `${n} questions available`) + (want > n ? (n === 1 ? "; it will be asked" : `; all ${n} will be asked`) : "") + ".",
+      poolEmpty: "Please select at least one question type, one area and one difficulty level.",
+      kinds: "Question type", kindText: "Text questions", kindVideo: "Video questions",
+      kindHint: "Both selected = mixed. Video questions need an internet connection.",
+      kindOffline: "You are offline – video questions are only available online.",
+      videoTag: "Video", videoReplay: "Replay scene",
+      videoOffline: "The video cannot be loaded right now. Videos are only available online – please connect to the internet.",
       back: "Back", startExam: "Start exam", startLearn: "Let's go",
       noReview: "No questions to review",
       caseStudy: "Case study", multi: "More than one answer is correct – select all that apply.",
@@ -308,6 +318,36 @@
   }
 
   const isMulti = (q) => q.a.length > 1;
+
+  // ---------- Videos (nur online; werden nicht offline gespeichert) ----------
+  // Lokal (tools/serve.mjs + Admin per wrangler dev) kommen die Videos vom lokalen Admin-Worker
+  const VIDEO_BASE = location.hostname === "localhost" ? "http://localhost:8787/media/" : "https://comptools-admin.klettern.workers.dev/media/";
+  const kindOf = (q) => (q.v ? "video" : "text");
+  let videoBox = null, videoFor = null;
+  function releaseVideo() {
+    if (videoBox) { const v = videoBox.querySelector("video"); if (v) v.pause(); }
+    videoBox = null; videoFor = null;
+  }
+  // Das Video-Element bleibt beim Neuzeichnen der Frage erhalten (Antwort wählen, Sprache wechseln).
+  function videoFigure(q) {
+    if (videoFor === q.id && videoBox) return videoBox;
+    releaseVideo();
+    const v = q.v, from = v.from || 0;
+    const box = document.createElement("figure");
+    box.className = "qvideo";
+    const frag = v.from !== undefined || v.to !== undefined ? `#t=${from}${v.to !== undefined ? "," + v.to : ""}` : "";
+    box.innerHTML = `<video controls playsinline preload="metadata" src="${VIDEO_BASE + v.f + frag}"></video>
+      <figcaption><button class="linkbtn small" type="button">↺ <span></span></button></figcaption>
+      <p class="video-off" role="status" hidden></p>`;
+    const vid = box.querySelector("video"), off = box.querySelector(".video-off");
+    const fail = () => { off.hidden = false; off.textContent = t.videoOffline; vid.hidden = true; box.querySelector("figcaption").hidden = true; };
+    vid.addEventListener("error", fail);
+    if (!navigator.onLine) fail();
+    if (v.to !== undefined) vid.addEventListener("timeupdate", () => { if (vid.currentTime >= v.to) { vid.pause(); vid.currentTime = v.to; } });
+    box.querySelector("button").addEventListener("click", () => { vid.currentTime = from; vid.play().catch(() => {}); });
+    videoBox = box; videoFor = q.id;
+    return box;
+  }
   function evaluate(item) {
     const q = BY_ID[item.id];
     const sel = item.sel.slice().sort();
@@ -317,6 +357,7 @@
 
   // ---------- Home ----------
   function renderHome() {
+    releaseVideo();
     rerender = renderHome;
     stopTimer();
     const rbs = selRbs();
@@ -428,6 +469,7 @@
   function renderSetup(mode, draft) {
     const exam = mode === "exam";
     const p = Object.assign({
+      kinds: ["text", "video"],
       discs: DISCIPLINES.slice(),
       learnCount: "20",
       levels: ["1", "2", "3"],
@@ -446,11 +488,25 @@
     const seg = (name, values, current, fmt) => `<div class="seg" role="radiogroup">${values.map((v) =>
       `<label><input type="radio" name="${name}" value="${v}" ${String(current) === String(v) ? "checked" : ""}>${fmt(v)}</label>`).join("")}</div>`;
     const rbs = selRbs();
+    releaseVideo();
+    const kindCount = (k) => QUESTIONS.filter((q) => inSel(q) && kindOf(q) === k).length;
+    const hasVideo = kindCount("video") > 0;
+    const offline = !navigator.onLine;
+    const kindChips = hasVideo ? `
+        <div class="field">
+          <span class="flabel">${t.kinds}</span>
+          <div class="chips">
+            <label class="chip plain"><input type="checkbox" name="kind" value="text" ${p.kinds.includes("text") ? "checked" : ""}>${t.kindText}<span class="cnt">${kindCount("text")}</span></label>
+            <label class="chip plain"><input type="checkbox" name="kind" value="video" ${p.kinds.includes("video") && !offline ? "checked" : ""} ${offline ? "disabled" : ""}>▶ ${t.kindVideo}<span class="cnt">${kindCount("video")}</span></label>
+          </div>
+          <p class="hint">${offline ? t.kindOffline : t.kindHint}</p>
+        </div>` : "";
 
     app.innerHTML = `
       <div class="section-title" style="margin-top:12px"><h1 style="margin:0">${exam ? t.setupExam : t.setupLearn}</h1></div>
       <p class="muted small" style="margin:-4px 0 12px">${t.rbLine(rbs.length)}: ${rbs.map((k) => `<span lang="${RB[k].lang}">${RB[k].label}</span>`).join(", ")} · <button class="linkbtn" type="button" id="changeRb">${t.change}</button></p>
       <form class="card stack" id="setupForm">
+        ${kindChips}
         <div class="field">
           <span class="flabel">${t.areas}</span>
           <div class="chips">${chips}</div>
@@ -492,6 +548,7 @@
     function readForm() {
       const fd = new FormData(form);
       return {
+        kinds: hasVideo ? fd.getAll("kind") : (offline ? ["text"] : ["text", "video"]),
         discs: fd.getAll("disc"),
         levels: fd.getAll("lvl"),
         learnCount: fd.get("learnCount") || p.learnCount,
@@ -503,7 +560,8 @@
     }
     // Beim Sprachwechsel bleiben die bisherigen Eingaben erhalten.
     rerender = () => renderSetup(mode, readForm());
-    const pool = (s) => QUESTIONS.filter((q) => inSel(q) && s.discs.includes(q.d) && s.levels.includes(String(q.lvl)));
+    const pool = (s) => QUESTIONS.filter((q) => inSel(q) && s.kinds.includes(kindOf(q)) && (!offline || !q.v) &&
+      s.discs.includes(q.d) && s.levels.includes(String(q.lvl)));
     const update = () => {
       const s = readForm();
       const n = pool(s).length;
@@ -610,8 +668,10 @@
           <span class="tag rb-tag">${RB[q.rb].short}</span>
           <span class="tag disc d-${q.d}"><span class="dot"></span>${t.disc[q.d]}</span>
           ${q.c ? `<span class="tag case">${t.caseStudy}</span>` : ""}
+          ${q.v ? `<span class="tag video">▶ ${t.videoTag}</span>` : ""}
           <span class="tag" title="${t.lvlWhy(q, points(q), t.cats[q.cat])}">${lvlDots(q.lvl)} ${t.levels[q.lvl]}</span>
         </div>
+        ${q.v ? '<div id="vslot"></div>' : ""}
         <h2 class="question" id="qtext" lang="${ql}">${esc(q.q)}</h2>
         ${multi ? `<div class="multi-hint">${t.multi}</div>` : ""}
         <div class="options" role="${multi ? "group" : "radiogroup"}" aria-labelledby="qtext">${opts}</div>
@@ -622,6 +682,12 @@
       </article>
     `;
 
+    const slot = document.getElementById("vslot");
+    if (slot) {
+      const fig = videoFigure(q);
+      fig.querySelector("figcaption span").textContent = t.videoReplay;
+      slot.replaceWith(fig);
+    } else releaseVideo();
     app.querySelectorAll(".opt").forEach((b) => b.addEventListener("click", () => toggle(Number(b.dataset.oi))));
     const on = (id, fn) => { const el = document.getElementById(id); if (el) el.addEventListener("click", fn); };
     on("checkBtn", check);
@@ -702,6 +768,7 @@
   }
 
   function renderResults() {
+    releaseVideo();
     rerender = renderResults;
     const s = session;
     const { scored, ok, score, pass, aborted, elapsed } = s.result;
