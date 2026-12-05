@@ -85,7 +85,7 @@
       progAria: (l, ok, n, bad) => `${l}: ${ok} von ${n} richtig, ${bad} falsch`,
       legendOk: "zuletzt richtig", legendBad: "zuletzt falsch", legendLocal: "Gespeichert nur in diesem Browser.",
       lastRuns: "Letzte Durchgänge",
-      modeName: { learn: "Lernen", exam: "Prüfung", review: "Wiederholung" },
+      modeName: { learn: "Lernen", exam: "Prüfung", review: "Wiederholung", official: "Prüfung" },
       resetConfirm: "Gesamten Lernfortschritt in diesem Browser löschen?",
       setupExam: "Prüfung einstellen", setupLearn: "Lernmodus",
       rbLine: (n) => (n > 1 ? "Regelwerke" : "Regelwerk"), change: "ändern",
@@ -95,8 +95,25 @@
       pool: (n, want) => (n === 1 ? "1 Frage verfügbar" : `${n} Fragen verfügbar`) + (want > n ? (n === 1 ? ", sie wird gestellt" : `, es werden alle ${n} gestellt`) : "") + ".",
       poolEmpty: "Bitte mindestens eine Fragenart, einen Bereich und eine Schwierigkeit wählen.",
       kinds: "Fragenart", kindText: "Textfragen", kindVideo: "Videofragen",
-      kindHint: "Beide gewählt = gemischt. Videofragen brauchen eine Internetverbindung.",
-      kindOffline: "Du bist offline – Videofragen sind nur mit Internetverbindung verfügbar.",
+      kindHint: "Mehrere gewählt = gemischt. Video- und Topo-Fragen brauchen eine Internetverbindung.",
+      kindOffline: "Du bist offline – Video- und Topo-Fragen sind nur mit Internetverbindung verfügbar.",
+      kindTopo: "Topo-Fragen", topoTag: "Topo", topoAria: "Routenfoto mit eingezeichneten Griffen",
+      topoHint: "Beschrifte die markierten Griffe so, wie sie im Wertungs-Topo stehen: Griffnummer, Doppelgriff z. B. „13/14“, „-“ oder „x“ = kein Wertungsgriff. Tippe auf einen Buchstaben im Bild, um zum Feld zu springen.",
+      topoField: (l) => `Wertung für Griff ${l}`, topoRight: "richtig", or: "oder",
+      topoZoom: "Bild vergrößern", topoUnzoom: "Bild verkleinern",
+      topoOffline: "Das Topo-Bild lässt sich gerade nicht laden. Topo-Fragen gibt es nur online – bitte mit dem Internet verbinden.",
+      offTitle: "Prüfung mit Zugangscode", offResumeTitle: "Prüfung fortsetzen",
+      offDesc: "Für Prüfungen der Prüfungsleitung: Code eingeben, Fragen beantworten, abgeben. Ausgewertet wird zentral.",
+      offIntro: "Gib den Zugangscode ein, den du von der Prüfungsleitung bekommen hast. Mit dem Start beginnt ein eventuelles Zeitlimit.",
+      offCode: "Zugangscode", offStart: "Prüfung starten", offResume: "Fortsetzen", offCodeLen: "Der Code hat 10 Zeichen (z. B. ABCDE-FGH23).",
+      offNote: "Deine Antworten bleiben bis zur Abgabe nur in diesem Browser. Bei der Abgabe werden Antworten und Ergebnis zusammen mit dem Code an die Prüfungsleitung übermittelt (siehe Datenschutz). Eine Internetverbindung ist nötig.",
+      offOffline: "Du bist offline – für die Prüfung ist eine Internetverbindung nötig.", offNet: "Keine Verbindung zum Prüfungsserver – bitte erneut versuchen.",
+      offSending: "Antworten werden übermittelt …", offRetry: "Erneut senden", offBackToExam: "Zurück zur Prüfung",
+      offRetryHint: "Deine Antworten sind in diesem Browser gespeichert. Bitte Verbindung prüfen und erneut senden.",
+      offSubmitConfirm: "Prüfung jetzt verbindlich abgeben?", offLeaveAria: "Prüfung verlassen",
+      offLeaveConfirm: "Prüfung verlassen? Deine Antworten bleiben in diesem Browser gespeichert und du kannst mit dem Code fortsetzen – ein Zeitlimit läuft aber weiter.",
+      offSaved: (d) => `Abgegeben am ${d}`, offLate: "nach Ablauf der Zeit abgegeben",
+      offNoReview: "Die Lösungen werden von der Prüfungsleitung bekannt gegeben.", offReview: "Deine Antworten",
       videoTag: "Video", videoReplay: "Szene erneut abspielen",
       videoOffline: "Das Video lässt sich gerade nicht laden. Videos gibt es nur online – bitte mit dem Internet verbinden.",
       back: "Zurück", startExam: "Prüfung starten", startLearn: "Los geht's",
@@ -156,7 +173,7 @@
       progAria: (l, ok, n, bad) => `${l}: ${ok} of ${n} correct, ${bad} incorrect`,
       legendOk: "last answered correctly", legendBad: "last answered incorrectly", legendLocal: "Stored in this browser only.",
       lastRuns: "Recent sessions",
-      modeName: { learn: "Learn", exam: "Exam", review: "Review" },
+      modeName: { learn: "Learn", exam: "Exam", review: "Review", official: "Exam" },
       resetConfirm: "Delete all learning progress stored in this browser?",
       setupExam: "Set up exam", setupLearn: "Learning mode",
       rbLine: (n) => (n > 1 ? "Rulebooks" : "Rulebook"), change: "change",
@@ -166,8 +183,25 @@
       pool: (n, want) => (n === 1 ? "1 question available" : `${n} questions available`) + (want > n ? (n === 1 ? "; it will be asked" : `; all ${n} will be asked`) : "") + ".",
       poolEmpty: "Please select at least one question type, one area and one difficulty level.",
       kinds: "Question type", kindText: "Text questions", kindVideo: "Video questions",
-      kindHint: "Both selected = mixed. Video questions need an internet connection.",
-      kindOffline: "You are offline – video questions are only available online.",
+      kindHint: "Several selected = mixed. Video and topo questions need an internet connection.",
+      kindOffline: "You are offline – video and topo questions are only available online.",
+      kindTopo: "Topo questions", topoTag: "Topo", topoAria: "Route photo with marked holds",
+      topoHint: "Label the marked holds as they appear on the scoring topo: hold number, dual hold e.g. “13/14”, “-” or “x” = not a scoring hold. Tap a letter in the image to jump to its field.",
+      topoField: (l) => `Score for hold ${l}`, topoRight: "correct", or: "or",
+      topoZoom: "Enlarge image", topoUnzoom: "Shrink image",
+      topoOffline: "The topo image cannot be loaded right now. Topo questions are only available online – please connect to the internet.",
+      offTitle: "Exam with access code", offResumeTitle: "Resume exam",
+      offDesc: "For exams set by an examiner: enter your code, answer the questions, submit. Scored centrally.",
+      offIntro: "Enter the access code you received from the examiner. Any time limit starts when you begin.",
+      offCode: "Access code", offStart: "Start exam", offResume: "Resume", offCodeLen: "The code has 10 characters (e.g. ABCDE-FGH23).",
+      offNote: "Your answers stay in this browser until you submit. On submission, answers and result are sent to the examiner together with the code (see privacy policy). An internet connection is required.",
+      offOffline: "You are offline – the exam needs an internet connection.", offNet: "No connection to the exam server – please try again.",
+      offSending: "Submitting answers …", offRetry: "Send again", offBackToExam: "Back to exam",
+      offRetryHint: "Your answers are saved in this browser. Please check your connection and send again.",
+      offSubmitConfirm: "Submit the exam now? This is final.", offLeaveAria: "Leave exam",
+      offLeaveConfirm: "Leave the exam? Your answers stay saved in this browser and you can resume with the code – but a time limit keeps running.",
+      offSaved: (d) => `Submitted on ${d}`, offLate: "submitted after the time limit",
+      offNoReview: "The solutions will be announced by the examiner.", offReview: "Your answers",
       videoTag: "Video", videoReplay: "Replay scene",
       videoOffline: "The video cannot be loaded right now. Videos are only available online – please connect to the internet.",
       back: "Back", startExam: "Start exam", startLearn: "Let's go",
@@ -375,17 +409,21 @@
   let timerHandle = null;
   function stopTimer() { if (timerHandle) { clearInterval(timerHandle); timerHandle = null; } }
 
+  // Frage zu einem Eintrag der laufenden Sitzung (Prüfung mit Code: Fragen kommen vom Server, ohne Lösung)
+  const qOf = (id) => (session && session.qmap && session.qmap[id]) || BY_ID[id];
   function buildItems(ids) {
     return ids.map((id) => {
-      const q = BY_ID[id];
-      const order = shuffle(q.o.map((_, i) => i));
-      return { id, order, sel: [], checked: false, correct: null };
+      const q = qOf(id);
+      const order = q.t ? [] : shuffle(q.o.map((_, i) => i));
+      return { id, order, sel: [], tin: [], checked: false, correct: null };
     });
   }
+  const answered = (it) => (qOf(it.id).t ? it.tin.some((x) => x && x.trim()) : it.sel.length > 0);
 
   function startSession(mode, ids, opts) {
     stopTimer();
-    session = Object.assign({ mode, items: buildItems(ids), idx: 0, finished: false, startedAt: Date.now() }, opts || {});
+    session = Object.assign({ mode, idx: 0, finished: false, startedAt: Date.now() }, opts || {});
+    session.items = session.items || buildItems(ids);
     if (session.timeLimit) {
       session.deadline = Date.now() + session.timeLimit * 60 * 1000;
       timerHandle = setInterval(tick, 1000);
@@ -408,12 +446,14 @@
     }
   }
 
-  const isMulti = (q) => q.a.length > 1;
+  const isMulti = (q) => (q.m !== undefined ? !!q.m : !!q.a && q.a.length > 1);
+  const isExamMode = (m) => m === "exam" || m === "official";
 
   // ---------- Videos (nur online; werden nicht offline gespeichert) ----------
   // Lokal (tools/serve.mjs + Admin per wrangler dev) kommen die Videos vom lokalen Admin-Worker
   const VIDEO_BASE = location.hostname === "localhost" ? "http://localhost:8787/media/" : "https://comptools-admin.klettern.workers.dev/media/";
-  const kindOf = (q) => (q.v ? "video" : "text");
+  const kindOf = (q) => (q.v ? "video" : q.t ? "topo" : "text");
+  const MEDIA_BASE = VIDEO_BASE;
   let videoBox = null, videoFor = null;
   function releaseVideo() {
     if (videoBox) { const v = videoBox.querySelector("video"); if (v) v.pause(); }
@@ -439,8 +479,64 @@
     videoBox = box; videoFor = q.id;
     return box;
   }
+  // ---------- Topo-Fragen (Foto mit Griffen; abgefragte Griffe selbst beschriften, nur online) ----------
+  // Beschriftung wie im Wertungs-Topo: "12", Doppelgriff "13/14" (Reihenfolge egal), "-" = kein Wertungsgriff.
+  function topoNorm(v) {
+    let x = String(v == null ? "" : v).replace(/[–—−]/g, "-").replace(/\s+/g, "").toLowerCase();
+    if (/^(x|kein|keiner|none|no)$/.test(x)) x = "-";
+    if (x.includes("/")) x = x.split("/").filter(Boolean).sort((a, b) => parseFloat(a) - parseFloat(b) || a.localeCompare(b)).join("/");
+    return x;
+  }
+  const topoOk = (given, label) => { const g = topoNorm(given); return !!g && String(label).split("|").includes(g); };
+  const LETTERS = "ABCDEFGHIJ";
+  // mode: "ask" = abgefragte Griffe als A, B, …; "solved" = Lösung (grün/rot je nach Eingabe)
+  function topoSvg(q, tin, mode) {
+    const tp = q.t, r = Math.max(tp.w, tp.h) * 0.011, fs = r * 2.3;
+    let k = -1;
+    const marks = tp.p.map((p) => {
+      let label, cls = "tl";
+      if (p.ask) {
+        k++;
+        if (mode === "solved") {
+          const ok = topoOk(tin[k], p.l);
+          label = `${LETTERS[k]}: ${p.l.split("|")[0]}`;
+          cls += ok ? " ok" : " bad";
+        } else { label = LETTERS[k]; cls += " ask"; }
+      } else label = p.l;
+      const w = (String(label).length * 0.62 + 0.9) * fs, h = fs * 1.35;
+      const dir = p.left ? -1 : 1;
+      const lx = p.x + dir * r * 3.2, bx = p.left ? lx - w : lx;
+      return `<g class="${cls}"${p.ask ? ` data-k="${k}"` : ""}>
+        <line x1="${p.x}" y1="${p.y}" x2="${lx}" y2="${p.y}"/>
+        <circle cx="${p.x}" cy="${p.y}" r="${r}"/>
+        <rect x="${bx}" y="${p.y - h / 2}" width="${w}" height="${h}" rx="${h * 0.25}"/>
+        <text x="${bx + w / 2}" y="${p.y}" font-size="${fs}">${esc(label)}</text></g>`;
+    }).join("");
+    return `<svg class="topo-svg" viewBox="0 0 ${tp.w} ${tp.h}" role="img" aria-label="${esc(t.topoAria)}">
+      <image href="${esc(MEDIA_BASE + tp.img)}" width="${tp.w}" height="${tp.h}"/>${marks}</svg>`;
+  }
+  function topoFigure(q, tin, mode) {
+    return `<figure class="qtopo"><div class="topo-wrap">${topoSvg(q, tin, mode)}</div>
+      <figcaption><button class="linkbtn small" type="button" data-zoom>⤢ <span>${t.topoZoom}</span></button></figcaption>
+      <p class="video-off" role="status" hidden>${t.topoOffline}</p></figure>`;
+  }
+  function wireTopo(root) {
+    root.querySelectorAll(".qtopo").forEach((fig) => {
+      const img = fig.querySelector("image");
+      const fail = () => { fig.querySelector(".video-off").hidden = false; fig.querySelector(".topo-wrap").hidden = true; };
+      if (img) img.addEventListener("error", fail);
+      if (!navigator.onLine) fail();
+      const z = fig.querySelector("[data-zoom]");
+      z.addEventListener("click", () => { const on = fig.classList.toggle("zoomed"); z.querySelector("span").textContent = on ? t.topoUnzoom : t.topoZoom; });
+      fig.querySelectorAll("g[data-k]").forEach((g) => g.addEventListener("click", () => {
+        const inp = document.getElementById("tin" + g.dataset.k);
+        if (inp) inp.focus();
+      }));
+    });
+  }
   function evaluate(item) {
-    const q = BY_ID[item.id];
+    const q = qOf(item.id);
+    if (q.t) return q.t.p.filter((x) => x.ask).every((x, i) => topoOk(item.tin[i], x.l));
     const sel = item.sel.slice().sort();
     const ans = q.a.slice().sort();
     return sel.length === ans.length && sel.every((v, i) => v === ans[i]);
@@ -508,6 +604,11 @@
           <strong>${t.modeReview}</strong>
           <span class="desc">${t.reviewDesc(weak)}</span>
         </button>
+        <button class="mode" data-mode="official" type="button">
+          <span class="icon" aria-hidden="true">⚿</span>
+          <strong>${load(OFFICIAL_KEY, null) ? t.offResumeTitle : t.offTitle}</strong>
+          <span class="desc">${t.offDesc}</span>
+        </button>
       </div>
 
       <div class="section-title">
@@ -545,6 +646,7 @@
     app.querySelectorAll(".mode").forEach((b) => b.addEventListener("click", () => {
       const m = b.dataset.mode;
       if (m === "review") startReview();
+      else if (m === "official") renderCodeEntry();
       else renderSetup(m);
     }));
     document.getElementById("shareBox").addEventListener("change", (ev) => {
@@ -566,7 +668,7 @@
   function renderSetup(mode, draft) {
     const exam = mode === "exam";
     const p = Object.assign({
-      kinds: ["text", "video"],
+      kinds: ["text", "video", "topo"],
       discs: DISCIPLINES.slice(),
       learnCount: "20",
       levels: ["1", "2", "3"],
@@ -574,6 +676,8 @@
       examTime: "0",
       examPass: 80,
     }, prefs.setup || {}, draft || {});
+    // Topo-Fragen sind neu: bei gespeicherten Einstellungen von früher einmalig mit auswählen
+    if (!draft && prefs.setup && !prefs.setup.topoSeen && !p.kinds.includes("topo")) p.kinds = p.kinds.concat("topo");
 
     const chips = DISCIPLINES.filter((d) => countIn(d)).map((d) => `
       <label class="chip d-${d}">
@@ -587,14 +691,18 @@
     const rbs = selRbs();
     releaseVideo();
     const kindCount = (k) => QUESTIONS.filter((q) => inSel(q) && kindOf(q) === k).length;
-    const hasVideo = kindCount("video") > 0;
     const offline = !navigator.onLine;
+    // Video- und Topo-Fragen nur online (Medien kommen vom Admin-Worker)
+    const KINDS = [["text", t.kindText], ["video", "▶ " + t.kindVideo], ["topo", "⌖ " + t.kindTopo]].filter(([k]) => kindCount(k) > 0);
+    const hasVideo = KINDS.length > 1;
+    if (hasVideo && !p.kinds.some((k) => KINDS.some(([x]) => x === k))) p.kinds = KINDS.map(([k]) => k);
     const kindChips = hasVideo ? `
         <div class="field">
           <span class="flabel">${t.kinds}</span>
-          <div class="chips">
-            <label class="chip plain"><input type="checkbox" name="kind" value="text" ${p.kinds.includes("text") ? "checked" : ""}>${t.kindText}<span class="cnt">${kindCount("text")}</span></label>
-            <label class="chip plain"><input type="checkbox" name="kind" value="video" ${p.kinds.includes("video") && !offline ? "checked" : ""} ${offline ? "disabled" : ""}>▶ ${t.kindVideo}<span class="cnt">${kindCount("video")}</span></label>
+          <div class="chips">${KINDS.map(([k, label]) => {
+            const net = k !== "text";
+            return `<label class="chip plain"><input type="checkbox" name="kind" value="${k}" ${p.kinds.includes(k) && !(net && offline) ? "checked" : ""} ${net && offline ? "disabled" : ""}>${label}<span class="cnt">${kindCount(k)}</span></label>`;
+          }).join("")}
           </div>
           <p class="hint">${offline ? t.kindOffline : t.kindHint}</p>
         </div>` : "";
@@ -645,7 +753,7 @@
     function readForm() {
       const fd = new FormData(form);
       return {
-        kinds: hasVideo ? fd.getAll("kind") : (offline ? ["text"] : ["text", "video"]),
+        kinds: hasVideo ? fd.getAll("kind") : (offline ? ["text"] : ["text", "video", "topo"]),
         discs: fd.getAll("disc"),
         levels: fd.getAll("lvl"),
         learnCount: fd.get("learnCount") || p.learnCount,
@@ -657,7 +765,7 @@
     }
     // Beim Sprachwechsel bleiben die bisherigen Eingaben erhalten.
     rerender = () => renderSetup(mode, readForm());
-    const pool = (s) => QUESTIONS.filter((q) => inSel(q) && s.kinds.includes(kindOf(q)) && (!offline || !q.v) &&
+    const pool = (s) => QUESTIONS.filter((q) => inSel(q) && s.kinds.includes(kindOf(q)) && (!offline || kindOf(q) === "text") &&
       s.discs.includes(q.d) && s.levels.includes(String(q.lvl)));
     const update = () => {
       const s = readForm();
@@ -677,7 +785,7 @@
     form.addEventListener("submit", (ev) => {
       ev.preventDefault();
       const s = readForm();
-      prefs.setup = Object.assign({}, prefs.setup, s);
+      prefs.setup = Object.assign({}, prefs.setup, s, { topoSeen: true });
       save(PREF_KEY, prefs);
       let qs = shuffle(pool(s));
       if (!exam && s.unseen) {
@@ -702,35 +810,53 @@
     rerender = renderQuestion;
     const s = session;
     const item = s.items[s.idx];
-    const q = BY_ID[item.id];
+    const q = qOf(item.id);
     const ql = langOf(q);
-    const exam = s.mode === "exam";
-    const multi = isMulti(q);
+    const exam = isExamMode(s.mode);
+    const official = s.mode === "official";
+    const multi = !q.t && isMulti(q);
     const n = s.items.length;
-    const answeredCount = s.items.filter((it) => (exam ? it.sel.length : it.checked)).length;
+    const answeredCount = s.items.filter((it) => (exam ? answered(it) : it.checked)).length;
+    const shown = item.checked && !exam;
 
-    const opts = item.order.map((oi, pos) => {
-      const selected = item.sel.includes(oi);
-      let cls = "opt" + (multi ? " multi" : "");
-      let mark = "";
-      if (item.checked && !exam) {
-        const right = q.a.includes(oi);
-        if (right && selected) { cls += " correct"; mark = "✓"; }
-        else if (!right && selected) { cls += " wrong"; mark = "✕"; }
-        else if (right) { cls += " missed"; mark = "✓"; }
-      }
-      return `<button type="button" class="${cls}" data-oi="${oi}" role="${multi ? "checkbox" : "radio"}" aria-checked="${selected}" ${item.checked && !exam ? "disabled" : ""}>
-          <span class="mark" aria-hidden="true">${mark}</span>
-          <span class="txt" lang="${ql}">${esc(q.o[oi])}</span>
-          <span class="key" aria-hidden="true">${pos + 1}</span>
-        </button>`;
-    }).join("");
+    let body;
+    if (q.t) {
+      const asked = q.t.p.filter((x) => x.ask);
+      const fields = asked.map((x, k) => {
+        const ok = shown ? topoOk(item.tin[k], x.l) : null;
+        return `<label class="tin${ok === true ? " correct" : ok === false ? " wrong" : ""}"><span class="tletter">${LETTERS[k]}</span>
+          <input id="tin${k}" data-k="${k}" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="15" value="${esc(item.tin[k] || "")}" ${shown ? "disabled" : ""} aria-label="${t.topoField(LETTERS[k])}">
+          ${shown && !ok ? `<span class="tsol">${t.topoRight}: <b>${esc(x.l.split("|").join(` ${t.or} `))}</b></span>` : ""}</label>`;
+      }).join("");
+      body = `${topoFigure(q, item.tin, shown ? "solved" : "ask")}
+        <p class="multi-hint">${t.topoHint}</p>
+        <div class="tins">${fields}</div>`;
+    } else {
+      const opts = item.order.map((oi, pos) => {
+        const selected = item.sel.includes(oi);
+        let cls = "opt" + (multi ? " multi" : "");
+        let mark = "";
+        if (shown) {
+          const right = q.a.includes(oi);
+          if (right && selected) { cls += " correct"; mark = "✓"; }
+          else if (!right && selected) { cls += " wrong"; mark = "✕"; }
+          else if (right) { cls += " missed"; mark = "✓"; }
+        }
+        return `<button type="button" class="${cls}" data-oi="${oi}" role="${multi ? "checkbox" : "radio"}" aria-checked="${selected}" ${shown ? "disabled" : ""}>
+            <span class="mark" aria-hidden="true">${mark}</span>
+            <span class="txt" lang="${ql}">${esc(q.o[oi])}</span>
+            <span class="key" aria-hidden="true">${pos + 1}</span>
+          </button>`;
+      }).join("");
+      body = `${multi ? `<div class="multi-hint">${t.multi}</div>` : ""}
+        <div class="options" role="${multi ? "group" : "radiogroup"}" aria-labelledby="qtext">${opts}</div>`;
+    }
 
     let feedback = "";
-    if (item.checked && !exam) {
+    if (shown) {
       feedback = `
         <div class="feedback ${item.correct ? "ok" : "bad"}" role="status">
-          <div class="verdict">${item.correct ? t.right : multi ? t.partly : t.wrong}</div>
+          <div class="verdict">${item.correct ? t.right : multi || q.t ? t.partly : t.wrong}</div>
           <p lang="${ql}">${esc(q.e)}</p>
           <span class="ref">${t.ref}: <b lang="${ql}">${refHtml(q)}</b></span>
           ${reportHtml(q)}
@@ -744,7 +870,7 @@
         <button class="btn secondary" type="button" id="prevBtn" ${s.idx === 0 ? "disabled" : ""}>${t.prev}</button>
         ${last ? `<button class="btn" type="button" id="finishBtn">${t.submit}</button>` : `<button class="btn" type="button" id="nextBtn">${t.fwd}</button>`}`;
     } else if (!item.checked) {
-      actions = `<button class="btn" type="button" id="checkBtn" ${item.sel.length ? "" : "disabled"}>${t.check}</button>`;
+      actions = `<button class="btn" type="button" id="checkBtn" ${answered(item) ? "" : "disabled"}>${t.check}</button>`;
     } else {
       actions = last
         ? `<button class="btn" type="button" id="finishBtn">${t.results}</button>`
@@ -752,14 +878,14 @@
     }
 
     const dots = exam ? `<nav class="navdots" aria-label="${t.navAria}">${s.items.map((it, i) =>
-      `<button type="button" data-go="${i}" class="${it.sel.length ? "answered" : ""} ${i === s.idx ? "current" : ""}" aria-label="${t.qAria(i + 1, it.sel.length)}">${i + 1}</button>`).join("")}</nav>` : "";
+      `<button type="button" data-go="${i}" class="${answered(it) ? "answered" : ""} ${i === s.idx ? "current" : ""}" aria-label="${t.qAria(i + 1, answered(it))}">${i + 1}</button>`).join("")}</nav>` : "";
 
     app.innerHTML = `
       <div class="quizbar">
-        <span class="count">${t.modeName[s.mode]} · ${s.idx + 1}/${n}</span>
+        <span class="count">${official ? esc(s.title) : t.modeName[s.mode]} · ${s.idx + 1}/${n}</span>
         <div class="track" aria-hidden="true"><i style="width:${((exam ? answeredCount : s.idx + (item.checked ? 1 : 0)) / n) * 100}%"></i></div>
         ${s.deadline ? `<span class="timer" id="timer" aria-live="off">--:--</span>` : ""}
-        <button class="ghost small" type="button" id="quitBtn" aria-label="${t.quitAria}">✕</button>
+        <button class="ghost small" type="button" id="quitBtn" aria-label="${official ? t.offLeaveAria : t.quitAria}">✕</button>
       </div>
       <article class="card">
         <div class="tags">
@@ -767,17 +893,17 @@
           <span class="tag disc d-${q.d}"><span class="dot"></span>${t.disc[q.d]}</span>
           ${q.fk ? `<span class="tag case">${t.chain(q.fs, CHAINS[q.fk].length)}</span>` : q.c ? `<span class="tag case">${t.caseStudy}</span>` : ""}
           ${q.v ? `<span class="tag video">▶ ${t.videoTag}</span>` : ""}
-          <span class="tag" title="${!q.stufe && dataLevels[q.id] ? t.lvlData(dataLevels[q.id][1]) : t.lvlWhy(q, points(q), t.cats[q.cat])}">${lvlDots(q.lvl)} ${t.levels[q.lvl]}</span>
+          ${q.t ? `<span class="tag video">⌖ ${t.topoTag}</span>` : ""}
+          ${official ? "" : `<span class="tag" title="${!q.stufe && dataLevels[q.id] ? t.lvlData(dataLevels[q.id][1]) : t.lvlWhy(q, points(q), t.cats[q.cat])}">${lvlDots(q.lvl)} ${t.levels[q.lvl]}</span>`}
         </div>
         ${q.v ? '<div id="vslot"></div>' : ""}
         ${q.fk && q.fs > 1 ? `<p class="chain-note">↳ ${t.chainNext}</p>` : ""}
         <h2 class="question" id="qtext" lang="${ql}">${esc(q.q)}</h2>
-        ${multi ? `<div class="multi-hint">${t.multi}</div>` : ""}
-        <div class="options" role="${multi ? "group" : "radiogroup"}" aria-labelledby="qtext">${opts}</div>
+        ${body}
         ${feedback}
         <div class="actions">${actions}</div>
         ${dots}
-        <div class="kbd-hint">${t.keys(q.o.length, exam)}</div>
+        ${q.t ? "" : `<div class="kbd-hint">${t.keys(q.o.length, exam)}</div>`}
       </article>
     `;
 
@@ -787,34 +913,60 @@
       fig.querySelector("figcaption span").textContent = t.videoReplay;
       slot.replaceWith(fig);
     } else releaseVideo();
+    wireTopo(app);
     app.querySelectorAll(".opt").forEach((b) => b.addEventListener("click", () => toggle(Number(b.dataset.oi))));
+    app.querySelectorAll(".tins input").forEach((inp) => {
+      inp.addEventListener("input", () => {
+        item.tin[Number(inp.dataset.k)] = inp.value;
+        const cb = document.getElementById("checkBtn");
+        if (cb) cb.disabled = !answered(item);
+        const dot = app.querySelector(`[data-go="${s.idx}"]`);
+        if (dot) dot.classList.toggle("answered", answered(item));
+        if (official) saveOfficial();
+      });
+      inp.addEventListener("keydown", (ev) => {
+        if (ev.key !== "Enter") return;
+        ev.preventDefault();
+        const nextInp = document.getElementById("tin" + (Number(inp.dataset.k) + 1));
+        if (nextInp) nextInp.focus();
+        else if (!exam && answered(item)) check();
+        else inp.blur();
+      });
+    });
     const on = (id, fn) => { const el = document.getElementById(id); if (el) el.addEventListener("click", fn); };
     on("checkBtn", check);
     on("nextBtn", next);
     on("prevBtn", prev);
     on("finishBtn", () => {
       if (exam) {
-        const open = s.items.filter((it) => !it.sel.length).length;
+        const open = s.items.filter((it) => !answered(it)).length;
         if (open && !confirm(t.openConfirm(open))) return;
+        if (!open && official && !confirm(t.offSubmitConfirm)) return;
       }
       finish();
     });
     on("quitBtn", () => {
+      if (official) {
+        if (!confirm(t.offLeaveConfirm)) return;
+        saveOfficial(); stopTimer(); session = null; renderHome();
+        return;
+      }
       if (!confirm(t.quitConfirm)) return;
       finish(true);
     });
-    app.querySelectorAll("[data-go]").forEach((b) => b.addEventListener("click", () => { s.idx = Number(b.dataset.go); renderQuestion(); }));
+    app.querySelectorAll("[data-go]").forEach((b) => b.addEventListener("click", () => { s.idx = Number(b.dataset.go); if (official) saveOfficial(); renderQuestion(); }));
     if (s.deadline) tick();
   }
 
   function toggle(oi) {
-    const s = session, item = s.items[s.idx], q = BY_ID[item.id];
-    if (item.checked && s.mode !== "exam") return;
+    const s = session, item = s.items[s.idx], q = qOf(item.id);
+    if (q.t || (item.checked && !isExamMode(s.mode))) return;
     if (isMulti(q)) {
       item.sel = item.sel.includes(oi) ? item.sel.filter((x) => x !== oi) : item.sel.concat(oi);
     } else {
       item.sel = [oi];
     }
+    if (s.mode === "official") saveOfficial();
     renderQuestion();
     const btn = app.querySelector(`.opt[data-oi="${oi}"]`);
     if (btn) btn.focus({ preventScroll: true });
@@ -822,7 +974,7 @@
 
   function check() {
     const item = session.items[session.idx];
-    if (!item.sel.length || item.checked) return;
+    if (!answered(item) || item.checked) return;
     item.checked = true;
     item.correct = evaluate(item);
     record(item.id, item.correct);
@@ -834,22 +986,23 @@
   }
 
   function next() {
-    if (session.idx < session.items.length - 1) { session.idx++; renderQuestion(); focusMain(); }
+    if (session.idx < session.items.length - 1) { session.idx++; if (session.mode === "official") saveOfficial(); renderQuestion(); focusMain(); }
   }
   function prev() {
-    if (session.idx > 0) { session.idx--; renderQuestion(); focusMain(); }
+    if (session.idx > 0) { session.idx--; if (session.mode === "official") saveOfficial(); renderQuestion(); focusMain(); }
   }
 
   // ---------- Finish / Results ----------
   function finish(aborted) {
     const s = session;
     if (!s || s.finished) return;
+    if (s.mode === "official") { submitOfficial(); return; }
     stopTimer();
     s.finished = true;
     if (s.mode === "exam") {
       s.items.forEach((it) => {
         it.correct = evaluate(it);
-        if (it.sel.length) record(it.id, it.correct);
+        if (answered(it)) record(it.id, it.correct);
       });
     }
     // Im Lern-/Wiederholmodus zählen nur geprüfte Fragen.
@@ -874,9 +1027,9 @@
     const { scored, ok, score, pass, aborted, elapsed } = s.result;
     if (!scored.length) { renderHome(); return; }
     const wrong = scored.filter((it) => !it.correct);
-    const usedRbs = RULEBOOKS.filter((r) => scored.some((it) => BY_ID[it.id].rb === r.key));
+    const usedRbs = RULEBOOKS.filter((r) => scored.some((it) => qOf(it.id).rb === r.key));
     const byD = usedRbs.map((r) => DISCIPLINES.map((d) => {
-      const its = scored.filter((it) => BY_ID[it.id].d === d && BY_ID[it.id].rb === r.key);
+      const its = scored.filter((it) => qOf(it.id).d === d && qOf(it.id).rb === r.key);
       if (!its.length) return "";
       const k = its.filter((it) => it.correct).length;
       return `
@@ -887,27 +1040,11 @@
         </div>`;
     }).join("")).join("");
 
-    const reviewList = wrong.map((it) => {
-      const q = BY_ID[it.id];
-      const ql = langOf(q);
-      const ans = q.o.map((txt, i) => {
-        const c = q.a.includes(i), y = it.sel.includes(i);
-        return `<li class="${c ? "c" : ""} ${y ? "y" : ""}">${c ? "✓ " : ""}<span lang="${ql}">${esc(txt)}</span>${y ? ` <span class='muted small'>(${t.yourChoice})</span>` : ""}</li>`;
-      }).join("");
-      return `
-        <details>
-          <summary><span class="x" aria-hidden="true">✕</span><span lang="${ql}">${esc(q.q)}</span></summary>
-          <ul class="ans">${ans}</ul>
-          ${it.sel.length ? "" : `<p class="small muted">${t.notAnswered}</p>`}
-          <p class="small" lang="${ql}">${esc(q.e)}</p>
-          <span class="ref">${t.ref}: <b lang="${ql}">${refHtml(q)}</b></span>
-          ${reportHtml(q)}
-        </details>`;
-    }).join("");
+    const reviewList = wrong.map((it) => reviewItem(qOf(it.id), (q) => (q.t ? it.tin : it.sel), false)).join("");
 
     const ringColor = pass === false ? "var(--bad)" : score >= 80 ? "var(--ok)" : "var(--accent)";
     const msg = pass === true ? t.passed : pass === false ? t.failed : t.msg(score);
-    const unanswered = s.mode === "exam" ? s.items.filter((i) => !i.sel.length).length : 0;
+    const unanswered = s.mode === "exam" ? s.items.filter((i) => !answered(i)).length : 0;
 
     app.innerHTML = `
       <div class="section-title" style="margin-top:12px"><h1 style="margin:0">${t.results}</h1></div>
@@ -936,8 +1073,170 @@
     `;
     const on = (id, fn) => { const el = document.getElementById(id); if (el) el.addEventListener("click", fn); };
     on("retryWrong", () => startReview(wrong.map((it) => it.id)));
+    app.querySelectorAll("details").forEach((d) => d.addEventListener("toggle", () => wireTopo(d), { once: true }));
     on("again", () => (s.mode === "review" ? startReview() : renderSetup(s.mode)));
     on("toHome", () => { session = null; renderHome(); });
+    focusMain();
+  }
+
+  // Aufklappbarer Eintrag in Auswertungen: Antworten bzw. Topo mit Lösung, Erklärung, Regelverweis
+  function reviewItem(q, given, ok) {
+    const ql = langOf(q);
+    const g = given(q) || [];
+    let ans;
+    if (q.t) {
+      const asked = q.t.p.filter((x) => x.ask);
+      ans = topoFigure(q, g, "solved") + `<ul class="ans">${asked.map((x, k) => {
+        const right = topoOk(g[k], x.l);
+        return `<li class="${right ? "c" : ""}">${LETTERS[k]}: ${right ? "✓ " : ""}<b>${esc(x.l.split("|").join(` ${t.or} `))}</b>${!right ? ` <span class='muted small'>(${t.yourChoice}: ${esc(g[k] || "–")})</span>` : ""}</li>`;
+      }).join("")}</ul>`;
+    } else {
+      ans = `<ul class="ans">${q.o.map((txt, i) => {
+        const c = q.a.includes(i), y = g.includes(i);
+        return `<li class="${c ? "c" : ""} ${y ? "y" : ""}">${c ? "✓ " : ""}<span lang="${ql}">${esc(txt)}</span>${y ? ` <span class='muted small'>(${t.yourChoice})</span>` : ""}</li>`;
+      }).join("")}</ul>`;
+    }
+    const none = !g.some((x) => x !== null && x !== undefined && String(x).trim() !== "");
+    return `
+        <details>
+          <summary><span class="x${ok ? " okx" : ""}" aria-hidden="true">${ok ? "✓" : "✕"}</span><span lang="${ql}">${esc(q.q)}</span></summary>
+          ${ans}
+          ${none ? `<p class="small muted">${t.notAnswered}</p>` : ""}
+          <p class="small" lang="${ql}">${esc(q.e)}</p>
+          <span class="ref">${t.ref}: <b lang="${ql}">${q.id && BY_ID[q.id] ? refHtml(q) : esc(q.r)}</b></span>
+          ${BY_ID[q.id] ? reportHtml(q) : ""}
+        </details>`;
+  }
+
+  // ---------- Prüfung mit Zugangscode (Fragen und Auswertung über den Admin-Worker) ----------
+  // Fragen kommen erst nach gültigem Code und ohne Lösungen; ausgewertet wird auf dem Server.
+  // Antworten bleiben bis zur Abgabe nur in diesem Browser (Fortsetzen nach Neuladen).
+  const OFFICIAL_KEY = "rwq.official.v1";
+  const fmtCode = (c) => c.replace(/[^A-Za-z0-9]/g, "").toUpperCase().replace(/(.{5})(?=.)/g, "$1-");
+  function saveOfficial() {
+    const s = session;
+    if (!s || s.mode !== "official") return;
+    const answers = {};
+    s.items.forEach((it) => { answers[it.id] = { sel: it.sel, tin: it.tin }; });
+    save(OFFICIAL_KEY, { code: s.code, answers, idx: s.idx });
+  }
+  async function examCall(path, data) {
+    if (!navigator.onLine) throw new Error(t.offOffline);
+    let r;
+    try { r = await post("exam/" + path, data); } catch (_) { throw new Error(t.offNet); }
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(d.error || t.offNet);
+    return d;
+  }
+  function renderCodeEntry(prefill, msg) {
+    releaseVideo();
+    stopTimer();
+    rerender = () => renderCodeEntry(document.getElementById("codeIn") ? document.getElementById("codeIn").value : prefill);
+    let stored = load(OFFICIAL_KEY, null);
+    if (stored && (typeof stored.code !== "string" || !/^[A-Z0-9]{10}$/.test(stored.code))) { save(OFFICIAL_KEY, null); stored = null; }
+    app.innerHTML = `
+      <div class="section-title" style="margin-top:12px"><h1 style="margin:0">${t.offTitle}</h1></div>
+      <form class="card stack" id="codeForm">
+        <p style="margin:0">${t.offIntro}</p>
+        <div class="field">
+          <label for="codeIn">${t.offCode}</label>
+          <input id="codeIn" class="code-in" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="14" placeholder="XXXXX-XXXXX" value="${esc(prefill || (stored && stored.code ? fmtCode(stored.code) : ""))}">
+        </div>
+        <p class="hint">${t.offNote}</p>
+        <p class="small report-err" role="alert" id="codeErr">${msg ? esc(msg) : ""}</p>
+        <div class="actions">
+          <button class="btn secondary" type="button" id="backBtn">${t.back}</button>
+          <button class="btn" type="submit" id="codeGo">${stored && stored.code ? t.offResume : t.offStart}</button>
+        </div>
+      </form>`;
+    const inp = document.getElementById("codeIn");
+    inp.addEventListener("input", () => { const pos = inp.value.length; inp.value = fmtCode(inp.value).slice(0, 11); if (pos === inp.value.length) inp.setSelectionRange(pos, pos); });
+    document.getElementById("backBtn").addEventListener("click", renderHome);
+    document.getElementById("codeForm").addEventListener("submit", async (ev) => {
+      ev.preventDefault();
+      const code = inp.value.replace(/[^A-Za-z0-9]/g, "").toUpperCase();
+      const errEl = document.getElementById("codeErr"), btn = document.getElementById("codeGo");
+      if (code.length !== 10) { errEl.textContent = t.offCodeLen; inp.focus(); return; }
+      btn.disabled = true; errEl.textContent = "";
+      try {
+        const d = await examCall("start", { code });
+        if (d.done) { save(OFFICIAL_KEY, null); renderOfficialResult(d); return; }
+        startOfficial(code, d);
+      } catch (e) { errEl.textContent = e.message; btn.disabled = false; }
+    });
+    focusMain();
+    inp.focus();
+  }
+  function startOfficial(code, d) {
+    const stored = load(OFFICIAL_KEY, null);
+    const prev = stored && stored.code === code && stored.answers && typeof stored.answers === "object" ? stored.answers : {};
+    const qmap = {};
+    d.questions.forEach((q) => { qmap[q.id] = q; });
+    stopTimer();
+    session = { mode: "official", code, title: d.exam.title, pass: d.exam.pass, qmap, idx: 0, finished: false, startedAt: d.exam.started };
+    session.items = buildItems(d.questions.map((q) => q.id));
+    session.items.forEach((it) => {
+      const a = prev[it.id];
+      if (!a) return;
+      if (Array.isArray(a.sel)) it.sel = a.sel.filter((i) => Number.isInteger(i) && it.order.includes(i));
+      if (Array.isArray(a.tin)) it.tin = a.tin.map((x) => String(x == null ? "" : x).slice(0, 15));
+    });
+    if (stored && stored.code === code && Number.isInteger(stored.idx) && stored.idx < session.items.length) session.idx = Math.max(0, stored.idx);
+    if (d.exam.deadline) {
+      session.deadline = Date.now() + (d.exam.deadline - d.exam.now);
+      timerHandle = setInterval(tick, 1000);
+    }
+    saveOfficial();
+    renderQuestion();
+    focusMain();
+  }
+  async function submitOfficial() {
+    const s = session;
+    if (!s || s.submitting) return;
+    s.submitting = true;
+    saveOfficial();
+    const answers = {};
+    s.items.forEach((it) => { answers[it.id] = qOf(it.id).t ? it.tin.map((x) => x || "") : it.sel; });
+    app.innerHTML = `<div class="card stack" style="margin-top:16px"><p role="status">${t.offSending}</p></div>`;
+    try {
+      const d = await examCall("submit", { code: s.code, answers });
+      stopTimer();
+      s.finished = true;
+      save(OFFICIAL_KEY, null);
+      session = null;
+      renderOfficialResult(d);
+    } catch (e) {
+      s.submitting = false;
+      app.innerHTML = `<div class="card stack" style="margin-top:16px">
+        <p class="report-err" role="alert">${esc(e.message)}</p><p>${t.offRetryHint}</p>
+        <div class="actions"><button class="btn secondary" type="button" id="backQ">${t.offBackToExam}</button><button class="btn" type="button" id="retry">${t.offRetry}</button></div></div>`;
+      document.getElementById("retry").addEventListener("click", submitOfficial);
+      document.getElementById("backQ").addEventListener("click", renderQuestion);
+    }
+  }
+  function renderOfficialResult(d) {
+    releaseVideo();
+    rerender = () => renderOfficialResult(d);
+    const r = d.result, score = r.score;
+    const ring = r.passed ? "var(--ok)" : "var(--bad)";
+    const review = (r.review || []).map((x) => reviewItem(x.q, () => x.ans || [], x.ok)).join("");
+    app.innerHTML = `
+      <div class="section-title" style="margin-top:12px"><h1 style="margin:0">${esc(d.exam.title)}</h1></div>
+      <div class="card stack">
+        <div class="score">
+          <div class="ring" style="--p:${score};--ring:${ring}"><div>${score}%</div></div>
+          <div>
+            <span class="verdict-badge ${r.passed ? "pass" : "fail"}">${r.passed ? t.passed : t.failed}</span>
+            <p style="margin:0">${t.scoreLine(r.ok, r.n)}${t.limit(r.pass)}.</p>
+            <p class="small muted" style="margin:0">${t.offSaved(new Date(r.finished).toLocaleString(t.locale, { dateStyle: "medium", timeStyle: "short" }))}${r.late ? " · " + t.offLate : ""}</p>
+          </div>
+        </div>
+        ${review ? "" : `<p class="small muted" style="margin:0">${t.offNoReview}</p>`}
+        <div class="actions"><button class="btn secondary" type="button" id="toHome">${t.home}</button></div>
+      </div>
+      ${review ? `<div class="section-title"><h2>${t.offReview}</h2><span class="small muted">${t.tapHint}</span></div><div class="review">${review}</div>` : ""}`;
+    app.querySelectorAll("details").forEach((el) => el.addEventListener("toggle", () => wireTopo(el), { once: true }));
+    document.getElementById("toHome").addEventListener("click", renderHome);
     focusMain();
   }
 
@@ -1074,7 +1373,7 @@
     if (ev.target.closest && ev.target.closest("input, textarea, select")) return;
     if (ev.metaKey || ev.ctrlKey || ev.altKey) return;
     const item = session.items[session.idx];
-    const exam = session.mode === "exam";
+    const exam = isExamMode(session.mode);
     if (/^[1-9]$/.test(ev.key)) {
       const pos = Number(ev.key) - 1;
       if (pos < item.order.length) { ev.preventDefault(); toggle(item.order[pos]); }
@@ -1091,10 +1390,11 @@
   });
 
   window.addEventListener("beforeunload", (ev) => {
-    if (session && !session.finished && session.items.some((it) => it.sel.length)) { ev.preventDefault(); ev.returnValue = ""; }
+    if (session && session.mode === "official") saveOfficial();
+    if (session && !session.finished && session.items.some(answered)) { ev.preventDefault(); ev.returnValue = ""; }
   });
 
   applyLang();
-  renderHome();
+  if (/^#(pruefung|exam)$/.test(location.hash)) renderCodeEntry(); else renderHome();
   setTimeout(() => { flushAnswers(); refreshLevels(); }, 1500);
 })();

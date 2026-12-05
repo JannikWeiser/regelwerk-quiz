@@ -21,10 +21,26 @@ for (const q of Q) {
   ids.add(q.id);
   const spec = FILES[q._file];
   if (q.rb !== spec.rb || !spec.d.includes(q.d) || !DISC.includes(q.d)) fail(q.id, `rb/d passen nicht zu ${q._file}.json`);
+  if (q.t !== undefined) {
+    // Topo-Frage: Bild im Medienspeicher des Admin-Bereichs, Griffe {x, y, l, ask?, left?} in Bildpixeln
+    const t = q.t || {};
+    if (!q.q || !q.e || !q.r) fail(q.id, "Feld fehlt");
+    if (q.o !== undefined || q.a !== undefined || q.v !== undefined) fail(q.id, "Topo-Frage hat keine Antworten (o/a) und kein Video");
+    if (!/^quiz\/[a-f0-9-]{36}\.(jpg|png|webp)$/.test(t.img || "")) fail(q.id, "t.img (Topo-Bild) ungültig");
+    if (!(t.w >= 50 && t.h >= 50)) fail(q.id, "t.w/t.h ungültig");
+    const pts = Array.isArray(t.p) ? t.p : [];
+    const asked = pts.filter((x) => x.ask).length;
+    if (!pts.length || !asked || asked > 10) fail(q.id, "t.p: Griffe fehlen oder 1–10 abgefragte nötig");
+    for (const x of pts) {
+      if (!(x.x >= 0 && x.y >= 0 && x.x <= t.w && x.y <= t.h)) { fail(q.id, "t.p: Position außerhalb des Bildes"); break; }
+      if (!String(x.l || "").split("|").every((l) => /^(\d{1,3}(\/\d{1,3}){0,3}|-)$/.test(l))) { fail(q.id, `t.p: Beschriftung „${x.l}“ ungültig`); break; }
+    }
+  } else {
   if (!q.q || !q.e || !q.r || !Array.isArray(q.o) || q.o.length < 2) fail(q.id, "Feld fehlt");
   if (Array.isArray(q.o) && q.o.some((x) => typeof x !== "string" || !x.trim())) fail(q.id, "leere Antwortoption");
   if (!Array.isArray(q.a) || !q.a.length || q.a.some((i) => !Number.isInteger(i) || i < 0 || i >= q.o.length) || new Set(q.a).size !== q.a.length) fail(q.id, "ungültige Antwortindizes");
   if (Array.isArray(q.o) && new Set(q.o).size !== q.o.length) fail(q.id, "doppelte Antwortoption");
+  }
   if (!Array.isArray(q.k) || q.k.length !== 3 || q.k.some((x) => ![0, 1, 2].includes(x))) fail(q.id, "k ungültig");
   if (!["W", "J", "O"].includes(q.cat)) fail(q.id, "cat ungültig");
   if (q.stufe !== undefined && ![1, 2, 3].includes(q.stufe)) fail(q.id, "stufe ungültig");
