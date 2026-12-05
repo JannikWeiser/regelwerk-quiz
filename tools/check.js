@@ -13,6 +13,7 @@ const byGroup = {};
 let errors = 0;
 const fail = (id, msg) => { console.log(`${id}: ${msg}`); errors++; };
 const DISC = ["lead", "boulder", "speed", "teamspeed", "allgemein"];
+const chains = {};
 
 for (const q of Q) {
   if (!/^[A-Z]{1,2}\d{2,3}$/.test(q.id || "")) fail(q.id, "ID-Format ungültig");
@@ -35,8 +36,22 @@ for (const q of Q) {
     for (const x of ["from", "to"]) if (q.v && q.v[x] !== undefined && !(typeof q.v[x] === "number" && q.v[x] >= 0)) fail(q.id, `v.${x} ungültig`);
     if (q.v && q.v.from !== undefined && q.v.to !== undefined && q.v.to <= q.v.from) fail(q.id, "v.to muss nach v.from liegen");
   }
+  if (q.fk !== undefined || q.fs !== undefined) {
+    // Fallkette: Ketten-ID wie „LK1“, Schritt 1…n
+    if (!/^[A-Z]{1,2}K\d{1,2}$/.test(q.fk || "") || !Number.isInteger(q.fs) || q.fs < 1) fail(q.id, "fk/fs (Fallkette) ungültig");
+    else (chains[q.fk] = chains[q.fk] || []).push(q);
+  }
   const g = q.rb + ":" + q.d;
   byGroup[g] = (byGroup[g] || 0) + 1;
+}
+
+// Fallketten: mind. 2 Schritte, lückenlos 1…n, alle im selben Regelwerk und Bereich
+for (const [fk, list] of Object.entries(chains)) {
+  const steps = list.map((q) => q.fs).sort((a, b) => a - b);
+  if (list.length < 2) fail(fk, "Fallkette braucht mindestens 2 Schritte");
+  if (steps.some((n, i) => n !== i + 1)) fail(fk, "Schritte der Fallkette nicht lückenlos 1…n: " + steps.join(","));
+  if (new Set(list.map((q) => q.rb + ":" + q.d)).size > 1) fail(fk, "Schritte der Fallkette in verschiedenen Regelwerken/Bereichen");
+  if (list.some((q) => q.hidden) && list.some((q) => !q.hidden)) console.log(`Hinweis: Fallkette ${fk} teilweise ausgeblendet`);
 }
 
 const linksFile = path.join(root, "data", "links.js");

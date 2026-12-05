@@ -55,6 +55,16 @@ Damit das nie vergessen wird:
 - Anlegen im Admin: „Videofragen anlegen“ → Video wählen, Ausschnitt setzen, Wertung als Flags wählen (z. B. Lead: Top / Gehalten / Gehalten mit Plus; Boulder: Top / Zone / weder, zählt als Versuch; Speed: gültige Zeit / Fehlstart / Sturz). Je Flag entsteht eine Frage mit richtiger Antwort, Erklärung und Regelverweis – alle in einem Commit.
 - Das Video bleibt beim Antworten erhalten (läuft weiter), „Szene erneut abspielen“ springt zum Start des Ausschnitts.
 
+## Fallketten
+
+- Mehrere Fragen zu einem fortlaufenden Fall: Felder `"fk": "LK1"` (Ketten-ID: Präfix + `K` + Nummer) und `"fs": 1` (Schritt). Sie werden immer zusammen und in Reihenfolge gestellt (auch in Prüfung und Wiederholung), mit Hinweis „Fallkette · Schritt 2/4“. `tools/check.js` prüft: mind. 2 Schritte, lückenlos 1…n, gleiches Regelwerk und gleicher Bereich.
+- Folgeschritte so formulieren, dass sie die Lösung des vorigen Schritts nicht verraten.
+
+## Fehler melden und anonyme Statistik
+
+- Unter jeder Auflösung (Lernmodus) und in der Auswertung: „Fehler melden“ – geht anonym an den Admin-Bereich (Ansicht „Meldungen“).
+- Die erste Antwort je Frage und Gerät wird (abschaltbar auf der Startseite) anonym gezählt – nur Frage-ID und richtig/falsch, gesammelt im lokalen Speicher und gebündelt gesendet. Grundlage für die Stufe aus den Antworten und die Ansicht „Statistik“ im Admin.
+
 ## Admin-Bereich
 
 Fragen bearbeiten, anlegen, ausblenden und löschen: https://comptools-admin.klettern.workers.dev (unauffälliger Punkt „·“ in der Fußzeile hinter „Datenschutz“). Eigenes Repo `comptools-admin`. Änderungen landen als Commit in `data/questions/*.json`, die Action veröffentlicht sie nach 1–2 Minuten.
@@ -75,5 +85,6 @@ Jede Frage hat drei Angaben:
   - **Seltenheit in der Praxis:** 0 bei jedem Wettkampf · 1 gelegentlich · 2 selten
   - Punkte = Fundstelle + Denkschritt + 2 × Seltenheit (0–8). Ab 6 Punkten eine Stufe höher, bei 0–1 Punkten eine Stufe tiefer (`SHIFT_UP`/`SHIFT_DOWN` in `app.js`).
 - `stufe` (optional, 1–3) – manuelle Festlegung, hat Vorrang.
+- **Stufe aus den Antworten:** Sobald je Gruppe (Regelwerk + Bereich) mind. 10 Fragen je mind. 20 anonyme Antworten haben, ersetzt die Fehlerquote die Punkte-Stufe: schwerste 10 % Experte, leichteste 50 % Grundlagen, Rest Fortgeschritten. Das Quiz holt die Stufen stündlich vom Admin-Worker (`/api/public/levels`) und merkt sich den letzten Stand für offline. `stufe` hat weiterhin Vorrang.
 
 Mehrfachauswahl zählt nicht.

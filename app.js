@@ -11,9 +11,16 @@
   const CAT_BASE = { W: 1, J: 2, O: 3 };
   const SHIFT_UP = 6;
   const SHIFT_DOWN = 1;
+  // 4. Gibt es genug anonyme Antworten, bestimmt die Fehlerquote die Stufe (Abruf vom Admin-Worker,
+  //    offline aus dem letzten Stand): schwerste 10 % je Gruppe Experte, leichteste 50 % Grundlagen.
+  //    Manuell festgelegte Stufen (stufe) haben weiterhin Vorrang.
   const points = (q) => q.k[0] + q.k[1] + 2 * q.k[2];
+  const LEVELS_KEY = "rwq.levels.v1";
+  let dataLevels = {};
+  try { dataLevels = (JSON.parse(localStorage.getItem(LEVELS_KEY) || "{}").levels) || {}; } catch (_) { dataLevels = {}; }
   function levelOf(q) {
     if (q.stufe) return q.stufe;
+    if (dataLevels[q.id]) return dataLevels[q.id][0];
     const p = points(q);
     let l = CAT_BASE[q.cat] || 2;
     if (p >= SHIFT_UP) l = Math.min(3, l + 1);
@@ -25,6 +32,24 @@
     q.lvl = levelOf(q);
   });
   const BY_ID = Object.fromEntries(QUESTIONS.map((q) => [q.id, q]));
+  // Fallketten: Schritte einer Kette (fk) werden immer zusammen und in Reihenfolge (fs) gestellt
+  const CHAINS = {};
+  QUESTIONS.forEach((q) => { if (q.fk) (CHAINS[q.fk] = CHAINS[q.fk] || []).push(q); });
+  Object.values(CHAINS).forEach((l) => l.sort((a, b) => a.fs - b.fs));
+  function expandChains(ids, limit) {
+    const out = [], seen = new Set();
+    for (const id of ids) {
+      if (limit && out.length >= limit) break;
+      const q = BY_ID[id];
+      if (!q) continue;
+      if (q.fk) {
+        if (seen.has(q.fk)) continue;
+        seen.add(q.fk);
+        CHAINS[q.fk].forEach((x) => out.push(x.id));
+      } else out.push(id);
+    }
+    return out;
+  }
 
   // ---------- Oberflächentexte (DE/EN) – die Fragen bleiben in der Sprache ihres Regelwerks ----------
   const I18N = {
@@ -87,6 +112,15 @@
       locale: "de-DE",
       cats: { W: "Wertung/leichtes Verfahren", J: "JP-Frage/schweres Verfahren", O: "Organisation/Disziplinarisches" },
       lvlWhy: (q, p, cat) => q.stufe ? "Stufe manuell festgelegt" : `${cat} · ${p} ${p === 1 ? "Punkt" : "Punkte"} (Fundstelle ${q.k[0]} + Denkschritt ${q.k[1]} + Seltenheit ${q.k[2]} × 2)`,
+      lvlData: (pc) => `Stufe aus den Antworten aller Nutzer: ${pc} % beantworten diese Frage falsch`,
+      chain: (i, n) => `Fallkette · Schritt ${i}/${n}`,
+      chainNext: "Weiter im selben Fall",
+      report: "Fehler melden", reportTitle: (id) => `Fehler in Frage ${id} melden`,
+      reportHint: "Was stimmt nicht? Z. B. falsche Antwort, veralteter Regelverweis, unklare Formulierung. Bitte keine persönlichen Daten angeben – die Meldung ist anonym.",
+      reportSend: "Meldung senden", reportCancel: "Abbrechen", reportThanks: "Danke! Die Meldung ist angekommen.",
+      reportOffline: "Du bist offline – bitte später noch einmal senden.", reportFail: "Senden hat nicht geklappt – bitte später erneut versuchen.",
+      share: "Antworten anonym zur Verbesserung der Fragen beitragen",
+      shareHint: 'Gezählt wird nur, ob die erste Antwort je Frage richtig war – ohne Person, Gerät oder IP. Daraus ergibt sich die Schwierigkeit. <a href="datenschutz.html">Mehr dazu</a>',
       minutes: (n) => `${n} ${n === 1 ? "Minute" : "Minuten"}`,
       dur: (m, s) => (m ? `${m} ${m === 1 ? "Minute" : "Minuten"}${s ? ` und ${s} ${s === 1 ? "Sekunde" : "Sekunden"}` : ""}` : `${s} ${s === 1 ? "Sekunde" : "Sekunden"}`),
     },
@@ -149,6 +183,15 @@
       locale: "en-GB",
       cats: { W: "scoring/basic procedure", J: "JP topic/complex procedure", O: "organisation/disciplinary" },
       lvlWhy: (q, p, cat) => q.stufe ? "Level set manually" : `${cat} · ${p} ${p === 1 ? "point" : "points"} (source ${q.k[0]} + reasoning ${q.k[1]} + rarity ${q.k[2]} × 2)`,
+      lvlData: (pc) => `Level based on all users' answers: ${pc} % answer this question incorrectly`,
+      chain: (i, n) => `Case sequence · step ${i}/${n}`,
+      chainNext: "Same case, continued",
+      report: "Report an error", reportTitle: (id) => `Report an error in question ${id}`,
+      reportHint: "What is wrong? E.g. wrong answer, outdated rule reference, unclear wording. Please do not include personal data – reports are anonymous.",
+      reportSend: "Send report", reportCancel: "Cancel", reportThanks: "Thank you! Your report has been received.",
+      reportOffline: "You are offline – please send it again later.", reportFail: "Sending failed – please try again later.",
+      share: "Contribute answers anonymously to improve the questions",
+      shareHint: 'Only whether the first answer to each question was correct is counted – no person, device or IP. This determines the difficulty level. <a href="datenschutz.html" hreflang="de">More (German)</a>',
       minutes: (n) => `${n} ${n === 1 ? "minute" : "minutes"}`,
       dur: (m, s) => (m ? `${m} ${m === 1 ? "minute" : "minutes"}${s ? ` and ${s} ${s === 1 ? "second" : "seconds"}` : ""}` : `${s} ${s === 1 ? "second" : "seconds"}`),
     },
@@ -222,7 +265,44 @@
   }
   const inSel = (q) => selRbs().includes(q.rb);
 
+  // ---------- Anonyme Rückmeldungen an den Admin-Worker (nur online, abschaltbar) ----------
+  const API = location.hostname === "localhost" ? "http://localhost:8787/api/public/" : "https://comptools-admin.klettern.workers.dev/api/public/";
+  const OUTBOX_KEY = "rwq.outbox.v1";
+  const sharing = () => prefs.share !== false;
+  // Als text/plain senden: einfache Anfrage ohne Vorabprüfung, kein Cookie
+  const post = (path, data, keepalive) => fetch(API + path, { method: "POST", headers: { "content-type": "text/plain" }, body: JSON.stringify(data), keepalive: !!keepalive, credentials: "omit" });
+  let flushing = false;
+  function flushAnswers(keepalive) {
+    const box = load(OUTBOX_KEY, []);
+    if (!box.length || flushing || !navigator.onLine || location.protocol === "file:") return;
+    if (!sharing()) { save(OUTBOX_KEY, []); return; }
+    flushing = true;
+    const batch = box.slice(0, 200);
+    post("answers", { a: batch }, keepalive).then((r) => {
+      if (r.ok) save(OUTBOX_KEY, load(OUTBOX_KEY, []).slice(batch.length));
+    }).catch(() => {}).finally(() => { flushing = false; });
+  }
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") flushAnswers(true); });
+  window.addEventListener("online", () => flushAnswers());
+  // Stufen aus der Statistik höchstens stündlich aktualisieren
+  function refreshLevels() {
+    let cached = {};
+    try { cached = JSON.parse(localStorage.getItem(LEVELS_KEY) || "{}"); } catch (_) {}
+    if (!navigator.onLine || location.protocol === "file:" || (cached.t && Date.now() - cached.t < 3600e3)) return;
+    fetch(API + "levels", { credentials: "omit" }).then((r) => (r.ok ? r.json() : null)).then((d) => {
+      if (!d || typeof d.levels !== "object") return;
+      dataLevels = d.levels;
+      save(LEVELS_KEY, { t: Date.now(), levels: dataLevels });
+      QUESTIONS.forEach((q) => { q.lvl = levelOf(q); });
+    }).catch(() => {});
+  }
+
   function record(id, correct) {
+    // Nur die allererste Antwort je Frage und Gerät geht anonym in die Statistik ein
+    if (!stats.q[id] && sharing()) {
+      const box = load(OUTBOX_KEY, []);
+      if (box.length < 1000) { box.push([id, correct ? 1 : 0]); save(OUTBOX_KEY, box); }
+    }
     const s = stats.q[id] || { c: 0, w: 0, last: null };
     if (correct) s.c++; else s.w++;
     s.last = correct ? 1 : 0;
@@ -426,6 +506,7 @@
       <div class="card">
         <div class="progress-list">${rows}</div>
         <div class="legend"><span><i style="background:var(--ok)"></i>${t.legendOk}</span><span><i style="background:var(--bad);opacity:.75"></i>${t.legendBad}</span><span>${t.legendLocal}</span></div>
+        <label class="share"><input type="checkbox" id="shareBox" ${sharing() ? "checked" : ""}><span>${t.share}<small>${t.shareHint}</small></span></label>
         ${last ? `<h3 style="margin-top:18px">${t.lastRuns}</h3><ul class="small muted" style="margin:0;padding-left:18px">${last}</ul>` : ""}
       </div>
       ${installCard()}
@@ -455,6 +536,11 @@
       if (m === "review") startReview();
       else renderSetup(m);
     }));
+    document.getElementById("shareBox").addEventListener("change", (ev) => {
+      prefs.share = ev.target.checked;
+      save(PREF_KEY, prefs);
+      if (!prefs.share) save(OUTBOX_KEY, []);
+    });
     const rb = document.getElementById("resetBtn");
     if (rb) rb.addEventListener("click", () => {
       if (!confirm(t.resetConfirm)) return;
@@ -587,7 +673,7 @@
         qs = qs.filter((q) => !stats.q[q.id]).concat(qs.filter((q) => stats.q[q.id]));
       }
       const n = exam ? s.examCount : s.learnCount === "all" ? qs.length : Number(s.learnCount);
-      const ids = qs.slice(0, n).map((q) => q.id);
+      const ids = expandChains(qs.map((q) => q.id), n);
       if (exam) startSession("exam", ids, { timeLimit: Number(s.examTime), pass: s.examPass });
       else startSession("learn", ids);
     });
@@ -595,7 +681,7 @@
   }
 
   function startReview(ids) {
-    const list = shuffle(ids || weakIds());
+    const list = expandChains(shuffle(ids || weakIds()));
     if (!list.length) { toast(t.noReview); renderHome(); return; }
     startSession("review", list);
   }
@@ -636,6 +722,7 @@
           <div class="verdict">${item.correct ? t.right : multi ? t.partly : t.wrong}</div>
           <p lang="${ql}">${esc(q.e)}</p>
           <span class="ref">${t.ref}: <b lang="${ql}">${refHtml(q)}</b></span>
+          ${reportHtml(q)}
         </div>`;
     }
 
@@ -667,11 +754,12 @@
         <div class="tags">
           <span class="tag rb-tag">${RB[q.rb].short}</span>
           <span class="tag disc d-${q.d}"><span class="dot"></span>${t.disc[q.d]}</span>
-          ${q.c ? `<span class="tag case">${t.caseStudy}</span>` : ""}
+          ${q.fk ? `<span class="tag case">${t.chain(q.fs, CHAINS[q.fk].length)}</span>` : q.c ? `<span class="tag case">${t.caseStudy}</span>` : ""}
           ${q.v ? `<span class="tag video">▶ ${t.videoTag}</span>` : ""}
-          <span class="tag" title="${t.lvlWhy(q, points(q), t.cats[q.cat])}">${lvlDots(q.lvl)} ${t.levels[q.lvl]}</span>
+          <span class="tag" title="${!q.stufe && dataLevels[q.id] ? t.lvlData(dataLevels[q.id][1]) : t.lvlWhy(q, points(q), t.cats[q.cat])}">${lvlDots(q.lvl)} ${t.levels[q.lvl]}</span>
         </div>
         ${q.v ? '<div id="vslot"></div>' : ""}
+        ${q.fk && q.fs > 1 ? `<p class="chain-note">↳ ${t.chainNext}</p>` : ""}
         <h2 class="question" id="qtext" lang="${ql}">${esc(q.q)}</h2>
         ${multi ? `<div class="multi-hint">${t.multi}</div>` : ""}
         <div class="options" role="${multi ? "group" : "radiogroup"}" aria-labelledby="qtext">${opts}</div>
@@ -764,6 +852,7 @@
       save(STORE_KEY, stats);
     }
     s.result = { scored, ok, score, pass, aborted, elapsed: Math.round((Date.now() - s.startedAt) / 1000) };
+    flushAnswers();
     renderResults();
   }
 
@@ -801,6 +890,7 @@
           ${it.sel.length ? "" : `<p class="small muted">${t.notAnswered}</p>`}
           <p class="small" lang="${ql}">${esc(q.e)}</p>
           <span class="ref">${t.ref}: <b lang="${ql}">${refHtml(q)}</b></span>
+          ${reportHtml(q)}
         </details>`;
     }).join("");
 
@@ -885,6 +975,44 @@
     });
   }
 
+  // ---------- Fehler melden (anonym, an den Admin-Bereich) ----------
+  const reported = new Set();
+  function reportHtml(q) {
+    if (location.protocol === "file:") return "";
+    return `<div class="report" data-qid="${q.id}">${reported.has(q.id) ? `<p class="small muted">✓ ${t.reportThanks}</p>`
+      : `<button type="button" class="linkbtn small" data-report="${q.id}">⚑ ${t.report}</button>`}</div>`;
+  }
+  document.addEventListener("click", (ev) => {
+    const b = ev.target.closest && ev.target.closest("[data-report]");
+    if (!b) return;
+    const box = b.closest(".report"), id = b.dataset.report;
+    box.innerHTML = `<form class="report-form">
+        <label for="rep-${id}">${t.reportTitle(id)}</label>
+        <textarea id="rep-${id}" maxlength="1000" rows="3" required></textarea>
+        <p class="small muted">${t.reportHint}</p>
+        <p class="small report-err" role="alert"></p>
+        <div class="report-actions"><button class="btn small" type="submit">${t.reportSend}</button><button class="btn secondary small" type="button" data-cancel>${t.reportCancel}</button></div>
+      </form>`;
+    const f = box.querySelector("form"), ta = f.querySelector("textarea"), errEl = f.querySelector(".report-err");
+    ta.focus();
+    f.querySelector("[data-cancel]").addEventListener("click", () => { box.outerHTML = reportHtml(BY_ID[id]); });
+    f.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const text = ta.value.trim();
+      if (text.length < 3) { ta.focus(); return; }
+      if (!navigator.onLine) { errEl.textContent = t.reportOffline; return; }
+      const btn = f.querySelector('button[type="submit"]');
+      btn.disabled = true; errEl.textContent = "";
+      try {
+        const r = await post("report", { id, text, lang });
+        const d = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(d.error || t.reportFail);
+        reported.add(id);
+        box.innerHTML = `<p class="small muted" role="status">✓ ${t.reportThanks}</p>`;
+      } catch (e2) { errEl.textContent = e2.message && e2.message !== "Failed to fetch" ? e2.message : t.reportFail; btn.disabled = false; }
+    });
+  });
+
   // ---------- Regelverweise → PDF ----------
   function refHtml(q) {
     const segs = (window.REF_LINKS || {})[q.id];
@@ -957,4 +1085,5 @@
 
   applyLang();
   renderHome();
+  setTimeout(() => { flushAnswers(); refreshLevels(); }, 1500);
 })();

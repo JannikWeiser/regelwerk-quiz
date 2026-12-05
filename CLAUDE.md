@@ -29,3 +29,5 @@ Das Skript führt in fester Reihenfolge aus und bricht bei jedem Fehler ab:
 - Feld `hidden: true` = ausgeblendet (nicht ausgeliefert, bleibt gespeichert).
 - Feld `v` = Videofrage (Video in Google Drive, ausgeliefert über den Admin-Worker, nur online; Details README „Videofragen“). Videos nie ins Repo oder in den Offline-Cache.
 - Fragen bleiben in der Sprache ihres Regelwerks (DAV deutsch, World Climbing englisch).
+- Felder `fk`/`fs` = Fallkette (Schritte werden zusammen gestellt; Regeln in `tools/check.js`, README „Fallketten“).
+- Fehlermeldungen und anonyme Antwortzählung gehen an den Admin-Worker (`/api/public/…`); keine personenbezogenen Daten senden. Bei Änderungen daran die Datenschutzerklärung (Abschnitt 6) mitziehen.
