@@ -36,7 +36,7 @@ sh tools/build.sh
 Führt nacheinander aus und bricht bei jedem Fehler ab:
 
 1. `node tools/build_questions.js` – bündelt `data/questions/*.json` zu `data/questions.js` (ohne ausgeblendete Fragen)
-2. `python3 tools/build_links.py` – Regelverweise → PDF-Seiten (`data/links.js`); nicht auflösbare Verweise werden gemeldet und erscheinen ohne Link
+2. `python3 tools/build_links.py` – Regelverweise → PDF-Seiten (`data/links.js`) und Absatz-Index für die Qualitätsübersicht im Admin (`data/sections.json`); nicht auflösbare Verweise werden gemeldet und erscheinen ohne Link
 3. `node tools/check.js` – prüft alle Fragen (IDs, Antworten, Einstufung, Verweis-Links)
 4. `python3 tools/build_sw.py` – Offline-Cache (`sw.js`); ohne diesen Schritt bekommen installierte Apps die Änderungen nicht
 

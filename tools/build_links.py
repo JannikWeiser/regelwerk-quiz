@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """Ordnet jedem Regelverweis (Feld r) die Seite im passenden PDF zu.
 
+Erzeugt außerdem data/sections.json (Absatz-Index für die Qualitätsübersicht im Admin:
+welche Absätze der Regelwerke von keiner Frage zitiert werden).
+
 Erzeugt data/links.js mit window.REF_LINKS = { "<Frage-ID>": [[text, doc, seite], [text], ...] }.
 Segmente mit doc/seite werden in der App als Link in den PDF-Viewer dargestellt,
 Segmente ohne Seite als normaler Text.
@@ -167,8 +170,20 @@ CTX_PATTERNS = [
 ]
 
 
+CUR_Q = [None]  # Frage-ID, deren Verweise gerade aufgelöst werden
+COVER = {}  # (doc, abschnitt, absatz) -> {Frage-IDs}
+
+
+def cover(doc, sec, value):
+    if CUR_Q[0] and value and "." in value:
+        COVER.setdefault((doc, sec, value), set()).add(CUR_Q[0])
+
+
 def resolve(ctx, kind, value, rb):
     doc = ctx[0]
+    if kind == "para" and doc in ("dav", "cr", "er", "eys", "eych"):
+        sec = {"dav": "AR" if ctx[1] == "GLOSSAR" else ctx[1], "cr": "BODY", "er": ctx[1]}.get(doc, "")
+        cover(doc, sec, value)
     if doc == "plain":
         return None, None
     if doc == "dav":
@@ -293,11 +308,37 @@ def load_questions():
     return json.loads(res.stdout)
 
 
+PARA_LINE = re.compile(r"^\s{0,6}(\d{1,2}\.\d{1,2})\.?\s+([A-ZÄÖÜ(„\"“a-zäöü].*)$", re.M)
+
+
+def section_index():
+    """Alle Absätze (x.y) je Abschnitt mit Seite, Textanfang und zitierenden Fragen."""
+    secs = [("dav", k, dav_range[k]) for k in ("AR", "WB", "A", "B", "C", "D")]
+    secs += [("cr", "BODY", (cr_body, cr_gloss - 1))]
+    secs += [("er", k, er_range[k]) for k in er_order]
+    secs += [(d, "", (2, len(P[d]))) for d in ("eys", "eych")]
+    out = []
+    for doc, sec, (a, e) in secs:
+        seen = set()
+        for i in range(a, e + 1):
+            for m in PARA_LINE.finditer(P[doc][i - 1]):
+                n = m.group(1)
+                if n in seen:
+                    continue
+                seen.add(n)
+                text = re.sub(r"\s+", " ", m.group(2)).strip()[:90]
+                if re.match(r"(Nicht belegt|Not used|Intentionally left blank|Reserved)\b", text, re.I):
+                    continue  # leere Platzhalter-Absätze
+                out.append([doc, sec, n, i, text, sorted(COVER.get((doc, sec, n), ()))])
+    return out
+
+
 def main():
     qs = load_questions()
     links = {}
     unresolved = []
     for q in qs:
+        CUR_Q[0] = q["id"]
         segs = segments(q["r"], q["rb"])
         links[q["id"]] = segs
         for s in segs:
@@ -307,6 +348,9 @@ def main():
     body += "window.REF_DOCS = " + json.dumps(PDF, ensure_ascii=False) + ";\n"
     body += "window.REF_LINKS = " + json.dumps(links, ensure_ascii=False, separators=(",", ":")) + ";\n"
     (ROOT / "data" / "links.js").write_text(body, encoding="utf-8")
+    idx = section_index()
+    (ROOT / "data" / "sections.json").write_text(json.dumps({"docs": PDF, "paras": idx, "nolink": sorted(i for i, segs in links.items() if not any(len(x) == 3 for x in segs))}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    print(len(idx), "Absätze im Index,", sum(1 for x in idx if not x[5]), "ohne Frage")
     print("Abschnitte DAV:", dav_range, "Glossar", dav_glossar)
     print("Abschnitte ER:", er_range, "CR body/glossary/notes", cr_body, cr_gloss, cr_notes)
     if unresolved:
