@@ -16,8 +16,16 @@
   //    Manuell festgelegte Stufen (stufe) haben weiterhin Vorrang.
   const points = (q) => q.k[0] + q.k[1] + 2 * q.k[2];
   const LEVELS_KEY = "rwq.levels.v1";
+  // Nur gültige Einträge übernehmen ({id: [stufe 1–3, …]}) – Speicher/Netz können Unsinn liefern
+  function cleanLevels(x) {
+    const out = {};
+    if (x && typeof x === "object" && !Array.isArray(x)) {
+      for (const [id, v] of Object.entries(x)) if (Array.isArray(v) && [1, 2, 3].includes(v[0])) out[id] = v;
+    }
+    return out;
+  }
   let dataLevels = {};
-  try { dataLevels = (JSON.parse(localStorage.getItem(LEVELS_KEY) || "{}").levels) || {}; } catch (_) { dataLevels = {}; }
+  try { dataLevels = cleanLevels(JSON.parse(localStorage.getItem(LEVELS_KEY) || "{}").levels); } catch (_) { dataLevels = {}; }
   function levelOf(q) {
     if (q.stufe) return q.stufe;
     if (dataLevels[q.id]) return dataLevels[q.id][0];
@@ -214,7 +222,10 @@
   function load(key, fallback) {
     try {
       const raw = localStorage.getItem(key);
-      return raw ? JSON.parse(raw) : fallback;
+      const v = raw ? JSON.parse(raw) : fallback;
+      // Beschädigte oder fremde Daten: gleicher Typ wie der Standardwert, sonst Standardwert
+      if (Array.isArray(fallback) ? !Array.isArray(v) : !v || typeof v !== "object" || Array.isArray(v)) return fallback;
+      return v;
     } catch (_) {
       return fallback;
     }
@@ -223,8 +234,8 @@
     try { localStorage.setItem(key, JSON.stringify(value)); } catch (_) { /* privat / gesperrt */ }
   }
   let stats = load(STORE_KEY, { q: {}, history: [] });
-  if (!stats.q) stats.q = {};
-  if (!stats.history) stats.history = [];
+  if (!stats.q || typeof stats.q !== "object" || Array.isArray(stats.q)) stats.q = {};
+  if (!Array.isArray(stats.history)) stats.history = [];
   let prefs = load(PREF_KEY, {});
 
   // ---------- Sprache ----------
@@ -290,8 +301,8 @@
     try { cached = JSON.parse(localStorage.getItem(LEVELS_KEY) || "{}"); } catch (_) {}
     if (!navigator.onLine || location.protocol === "file:" || (cached.t && Date.now() - cached.t < 3600e3)) return;
     fetch(API + "levels", { credentials: "omit" }).then((r) => (r.ok ? r.json() : null)).then((d) => {
-      if (!d || typeof d.levels !== "object") return;
-      dataLevels = d.levels;
+      if (!d || !d.levels || typeof d.levels !== "object") return;
+      dataLevels = cleanLevels(d.levels);
       save(LEVELS_KEY, { t: Date.now(), levels: dataLevels });
       QUESTIONS.forEach((q) => { q.lvl = levelOf(q); });
     }).catch(() => {});
@@ -416,7 +427,7 @@
     const box = document.createElement("figure");
     box.className = "qvideo";
     const frag = v.from !== undefined || v.to !== undefined ? `#t=${from}${v.to !== undefined ? "," + v.to : ""}` : "";
-    box.innerHTML = `<video controls playsinline preload="metadata" src="${VIDEO_BASE + v.f + frag}"></video>
+    box.innerHTML = `<video controls playsinline preload="metadata" src="${esc(VIDEO_BASE + v.f + frag)}"></video>
       <figcaption><button class="linkbtn small" type="button">↺ <span></span></button></figcaption>
       <p class="video-off" role="status" hidden></p>`;
     const vid = box.querySelector("video"), off = box.querySelector(".video-off");
