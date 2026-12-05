@@ -50,8 +50,9 @@ Damit das nie vergessen wird:
 ## Videofragen
 
 - Eine Frage mit `"v": {"f": "quiz/<uuid>.mp4", "from": 2, "to": 8}` ist eine Videofrage (`from`/`to` optional, Sekunden). Sonst gleiche Felder wie Textfragen; Regelwerk und Bereich wie gewohnt.
-- Videos liegen im Videospeicher des Admin-Bereichs (Cloudflare R2) und werden von `https://comptools-admin.klettern.workers.dev/media/…` geladen – **nur online**, nicht im Offline-Cache. Lokal (`localhost`) kommen sie vom lokalen Admin-Worker (`http://localhost:8787`).
+- Videos liegen in Google Drive (Ordner „comptools – Quiz-Videos“, verbunden im Admin unter „Einstellungen“) und werden über den Admin-Worker von `https://comptools-admin.klettern.workers.dev/media/…` ausgeliefert (Besucher haben keinen Kontakt zu Google) – **nur online**, nicht im Offline-Cache. Lokal (`localhost`) kommen sie vom lokalen Admin-Worker (`http://localhost:8787`).
 - Im Quiz: Auswahl „Fragenart“ mit Schaltern **Textfragen** / **Videofragen** (beide = gemischt), zusätzlich Bereiche und Schwierigkeit wie gewohnt. Erscheint erst, wenn es Videofragen im gewählten Regelwerk gibt. Offline ist „Videofragen“ gesperrt; scheitert ein Video, erscheint ein Hinweis.
+- Anlegen im Admin: „Videofragen anlegen“ → Video wählen, Ausschnitt setzen, Wertung als Flags wählen (z. B. Lead: Top / Gehalten / Gehalten mit Plus; Boulder: Top / Zone / weder, zählt als Versuch; Speed: gültige Zeit / Fehlstart / Sturz). Je Flag entsteht eine Frage mit richtiger Antwort, Erklärung und Regelverweis – alle in einem Commit.
 - Das Video bleibt beim Antworten erhalten (läuft weiter), „Szene erneut abspielen“ springt zum Start des Ausschnitts.
 
 ## Admin-Bereich

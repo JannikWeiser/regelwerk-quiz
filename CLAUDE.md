@@ -27,5 +27,5 @@ Das Skript führt in fester Reihenfolge aus und bricht bei jedem Fehler ab:
 - Quelle DAV: offizielle Fassung 27.1 (`regelwerke/dav-regelwerk-27.1.pdf`). Entwurfs-PDFs und Judge Guide werden nicht veröffentlicht.
 - Feld `stufe` ist eine Entscheidung des Projektinhabers – nicht ohne Rückfrage ändern.
 - Feld `hidden: true` = ausgeblendet (nicht ausgeliefert, bleibt gespeichert).
-- Feld `v` = Videofrage (Video im R2-Speicher des Admin-Workers, nur online; Details README „Videofragen“). Videos nie ins Repo oder in den Offline-Cache.
+- Feld `v` = Videofrage (Video in Google Drive, ausgeliefert über den Admin-Worker, nur online; Details README „Videofragen“). Videos nie ins Repo oder in den Offline-Cache.
 - Fragen bleiben in der Sprache ihres Regelwerks (DAV deutsch, World Climbing englisch).
