@@ -418,7 +418,7 @@
   function buildItems(ids) {
     return ids.map((id) => {
       const q = qOf(id);
-      const order = q.t ? [] : shuffle(q.o.map((_, i) => i));
+      const order = q.t ? [] : q.v ? q.o.map((_, i) => i) : shuffle(q.o.map((_, i) => i)); // Videofragen: feste Reihenfolge (ja/nein)
       return { id, order, sel: [], tin: [], checked: false, correct: null };
     });
   }
