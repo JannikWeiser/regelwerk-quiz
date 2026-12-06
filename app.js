@@ -495,6 +495,8 @@
   // Folgefehler: Griffe werden in Reihenfolge der Lösung durchgegangen. Weicht eine Eingabe ab, zählt ein
   // späterer Griff trotzdem als richtig (Folgefehler), wenn er zur eigenen vorherigen Eingabe genauso passt wie
   // die Lösung zur vorherigen Lösung (gleicher Abstand, gleiche Art Einzel-/Doppelgriff, gleicher Griff = gleiche Nummer).
+  // „-“ zählt mit: „-“ bei einem Wertungsgriff überspringt ihn in der eigenen Zählung, eine Zahl bei einem
+  // „-“-Griff (Lösung) schiebt die eigene Zählung weiter. Leere Felder ändern den Bezug nicht.
   // Ergebnis je abgefragtem Griff: "ok" | "follow" | "bad". Gewertet wird die Frage weiterhin nur bei allen "ok".
   function topoParse(v) {
     const m = /^(\d{1,3})(?:\/(\d{1,3}))*$/.exec(v || "");
@@ -504,23 +506,25 @@
   }
   function topoGrade(tp, tin) {
     const res = [];
-    let k = -1;
     const seq = [];
+    let k = -1, last = -Infinity;
     tp.p.forEach((x, i) => {
       const alts = String(x.l).split("|").map(topoParse).filter(Boolean);
-      if (x.ask) {
-        k++;
-        res[k] = topoOk(tin[k], x.l) ? "ok" : "bad";
-        if (alts.length) seq.push({ i, k, alts });
-      } else if (alts.length) seq.push({ i, k: -1, alts });
+      if (x.ask) { k++; res[k] = topoOk(tin[k], x.l) ? "ok" : "bad"; }
+      if (alts.length) last = alts[0].lo;
+      // „-“-Griffe stehen in der Reihenfolge hinter dem zuletzt davor eingezeichneten Wertungsgriff
+      seq.push({ i, k: x.ask ? k : -1, alts, pos: alts.length ? alts[0].lo : last + 0.5 });
     });
-    seq.sort((a, b) => a.alts[0].lo - b.alts[0].lo || a.i - b.i);
+    seq.sort((a, b) => a.pos - b.pos || a.i - b.i);
     let ps = null, pg = null; // vorherige Lösung / vorherige eigene Eingabe
     for (const e of seq) {
-      if (e.k < 0) { ps = pg = e.alts[0]; continue; }
-      const g = topoParse(topoNorm(tin[e.k]));
-      if (res[e.k] === "ok") { ps = pg = e.alts.find((a) => a.key === g.key) || e.alts[0]; continue; }
-      if (!g) continue; // leer oder „-“: Bezug bleibt beim vorherigen Griff
+      if (e.k < 0) { if (e.alts.length) ps = pg = e.alts[0]; continue; }
+      const raw = topoNorm(tin[e.k]);
+      if (!raw) continue; // leer: Bezug bleibt beim vorherigen Griff
+      const g = topoParse(raw);
+      if (res[e.k] === "ok") { if (g) ps = pg = e.alts.find((a) => a.key === g.key) || g; continue; }
+      if (!e.alts.length) { if (g) pg = g; continue; } // Zahl bei „-“-Griff: eigene Zählung läuft weiter
+      if (!g) { if (raw === "-") ps = e.alts[0]; continue; } // „-“ bei Wertungsgriff: in eigener Zählung übersprungen
       const fit = ps && pg && e.alts.find((s) => (s.key === ps.key ? g.key === pg.key
         : s.w === g.w && s.hi - s.lo === g.hi - g.lo && g.lo - pg.hi === s.lo - ps.hi));
       if (fit) res[e.k] = "follow";
