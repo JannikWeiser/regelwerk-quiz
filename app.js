@@ -312,7 +312,18 @@
     const v = (prefs.rbs || ["dav"]).filter((k) => RB[k]);
     return v.length ? v : ["dav"];
   }
-  const inSel = (q) => selRbs().includes(q.rb);
+  // Regelwerksübergreifende Fragen (all, z. B. Top/Zone/Plus) erscheinen in jedem Regelwerk
+  const inRb = (q, rk) => q.rb === rk || !!q.all;
+  const inSel = (q) => selRbs().includes(q.rb) || !!q.all;
+  // Ansicht einer Frage im gewählten Regelwerk: ist ihr eigenes nicht gewählt, gilt die Übersetzung (tr)
+  // mit Verweis ins andere Regelwerk (DAV ↔ World Climbing)
+  function qView(q) {
+    if (!q || !q.all || !q.tr) return q;
+    const rbs = selRbs();
+    if (rbs.includes(q.rb)) return q;
+    const rb = rbs.find((k) => RB[k].lang !== RB[q.rb].lang) || rbs[0];
+    return Object.assign({}, q, { rb, q: q.tr.q, o: q.tr.o, e: q.tr.e, r: q.tr.r, trRef: true });
+  }
 
   // ---------- Anonyme Rückmeldungen an den Admin-Worker (nur online, abschaltbar) ----------
   const API = location.hostname === "localhost" ? "http://localhost:8787/api/public/" : "https://comptools-admin.klettern.workers.dev/api/public/";
@@ -414,7 +425,7 @@
   function stopTimer() { if (timerHandle) { clearInterval(timerHandle); timerHandle = null; } }
 
   // Frage zu einem Eintrag der laufenden Sitzung (Prüfung mit Code: Fragen kommen vom Server, ohne Lösung)
-  const qOf = (id) => (session && session.qmap && session.qmap[id]) || BY_ID[id];
+  const qOf = (id) => (session && session.qmap && session.qmap[id]) || qView(BY_ID[id]);
   function buildItems(ids) {
     return ids.map((id) => {
       const q = qOf(id);
@@ -606,11 +617,11 @@
         <input type="checkbox" name="rb" value="${r.key}" ${rbs.includes(r.key) ? "checked" : ""}>
         <span class="rb-check" aria-hidden="true"></span>
         <span class="rb-text"><strong lang="${r.lang}">${r.label}</strong><small>${t.rbSub[r.key]}</small></span>
-        <span class="cnt">${QUESTIONS.filter((q) => q.rb === r.key).length}</span>
+        <span class="cnt">${QUESTIONS.filter((q) => inRb(q, r.key)).length}</span>
       </label>`).join("");
 
     const rows = rbs.map((rk) => `${rbs.length > 1 ? `<h3 class="rb-head" lang="${RB[rk].lang}">${RB[rk].label}</h3>` : ""}` + DISCIPLINES.map((d) => {
-      const qs = QUESTIONS.filter((q) => q.rb === rk && q.d === d);
+      const qs = QUESTIONS.filter((q) => inRb(q, rk) && q.d === d);
       if (!qs.length) return "";
       const ok = qs.filter((q) => stats.q[q.id] && stats.q[q.id].last === 1).length;
       const bad = qs.filter((q) => isWeak(q.id)).length;
@@ -1376,7 +1387,7 @@
 
   // ---------- Regelverweise → PDF ----------
   function refHtml(q) {
-    const segs = (window.REF_LINKS || {})[q.id];
+    const segs = (window.REF_LINKS || {})[q.trRef ? q.id + "@tr" : q.id];
     if (!segs) return esc(q.r);
     return segs.map(([txt, doc, page]) => doc
       ? `<a class="reflink" href="viewer.html?doc=${doc}&amp;page=${page}" data-doc="${doc}" data-page="${page}" title="${esc(t.openRef(txt, page))}">${esc(txt)}</a>`

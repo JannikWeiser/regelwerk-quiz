@@ -52,6 +52,15 @@ for (const q of Q) {
     for (const x of ["from", "to"]) if (q.v && q.v[x] !== undefined && !(typeof q.v[x] === "number" && q.v[x] >= 0)) fail(q.id, `v.${x} ungültig`);
     if (q.v && q.v.from !== undefined && q.v.to !== undefined && q.v.to <= q.v.from) fail(q.id, "v.to muss nach v.from liegen");
   }
+  if (q.all !== undefined || q.tr !== undefined) {
+    // Regelwerksübergreifend (z. B. Top/Zone/Plus): erscheint in allen Regelwerken; tr = Übersetzung {q, o, e, r}
+    // in die andere Sprache mit Verweis auf das andere Regelwerk (DAV ↔ World Climbing)
+    const tr = q.tr || {};
+    if (q.all !== true) fail(q.id, "all muss true sein");
+    if (q.t !== undefined) fail(q.id, "Topo-Fragen können nicht regelwerksübergreifend sein");
+    if (!tr.q || !tr.e || !tr.r || !Array.isArray(tr.o) || !Array.isArray(q.o) || tr.o.length !== q.o.length || tr.o.some((x) => typeof x !== "string" || !x.trim()))
+      fail(q.id, "tr (Übersetzung q/o/e/r, gleiche Antwortzahl) ungültig");
+  }
   if (q.fk !== undefined || q.fs !== undefined) {
     // Fallkette: Ketten-ID wie „LK1“, Schritt 1…n
     if (!/^[A-Z]{1,2}K\d{1,2}$/.test(q.fk || "") || !Number.isInteger(q.fs) || q.fs < 1) fail(q.id, "fk/fs (Fallkette) ungültig");
@@ -75,7 +84,7 @@ global.window = {};
 if (fs.existsSync(linksFile)) eval(fs.readFileSync(linksFile, "utf8"));
 if (!window.REF_LINKS) fail("data/links.js", "fehlt – sh tools/build.sh ausführen");
 else {
-  const missing = Q.filter((q) => !q.hidden && !window.REF_LINKS[q.id]).map((q) => q.id);
+  const missing = Q.filter((q) => !q.hidden && (!window.REF_LINKS[q.id] || (q.tr && !window.REF_LINKS[q.id + "@tr"]))).map((q) => q.id);
   if (missing.length) fail("data/links.js", "veraltet, ohne Verweis-Links: " + missing.join(" ") + " – sh tools/build.sh ausführen");
 }
 

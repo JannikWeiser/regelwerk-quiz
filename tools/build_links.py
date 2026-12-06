@@ -301,7 +301,7 @@ def segments(ref, rb):
 
 
 def load_questions():
-    js = "const {loadAll}=require('./tools/questions');console.log(JSON.stringify(loadAll().map(q=>({id:q.id,r:q.r,rb:q.rb}))))"
+    js = "const {loadAll}=require('./tools/questions');console.log(JSON.stringify(loadAll().map(q=>({id:q.id,r:q.r,rb:q.rb,tr:q.tr&&q.tr.r}))))"
     res = subprocess.run(["node", "-e", js], capture_output=True, text=True, cwd=ROOT)
     if res.returncode != 0:
         sys.exit("Fragendateien konnten nicht geladen werden:\n" + res.stderr)
@@ -341,6 +341,9 @@ def main():
         CUR_Q[0] = q["id"]
         segs = segments(q["r"], q["rb"])
         links[q["id"]] = segs
+        if q.get("tr"):
+            # Übersetzung einer regelwerksübergreifenden Frage: Verweis ins andere Regelwerk
+            links[q["id"] + "@tr"] = segments(q["tr"], "wc" if q["rb"] == "dav" else "dav")
         for s in segs:
             if len(s) == 1 and re.search(r"§|Note|„|“|Figure", s[0]) and "Judge Guide" not in s[0] and "Anhänge" not in s[0]:
                 unresolved.append((q["id"], s[0]))
@@ -358,7 +361,7 @@ def main():
         for u in unresolved:
             print("  ", u)
         print("Hinweis: diese Verweise erscheinen ohne PDF-Link (Schreibweise prüfen).")
-    print(len(links), "Fragen verlinkt")
+    print(sum(1 for k in links if "@" not in k), "Fragen verlinkt")
     return 0
 
 
