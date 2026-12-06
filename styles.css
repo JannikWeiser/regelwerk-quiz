@@ -399,6 +399,10 @@ body.modal-open { overflow: hidden; }
 .tin input:disabled { opacity: 1; }
 .tin.correct { border-color: var(--ok); background: var(--ok-soft); }
 .tin.wrong { border-color: var(--bad); background: var(--bad-soft); }
+.tin.follow { border-color: #f59e0b; background: rgba(245, 158, 11, .12); }
+.topo-svg .tl.fol rect { fill: #f59e0b; }
+.topo-svg .tl.fol circle, .topo-svg .tl.fol line { stroke: #f59e0b; }
+.topo-sum { margin: 6px 0; }
 .tin .tsol { flex-basis: 100%; font-size: .85rem; }
 .review summary .x.okx { color: var(--ok); }
 .code-in { font: inherit; font-size: 1.4rem; letter-spacing: .12em; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; text-transform: uppercase; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-2); color: var(--text); max-width: 260px; }

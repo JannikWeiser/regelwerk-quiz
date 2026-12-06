@@ -100,6 +100,8 @@
       kindTopo: "Topo-Fragen", topoTag: "Topo", topoAria: "Routenfoto mit eingezeichneten Griffen",
       topoHint: "Beschrifte die markierten Griffe so, wie sie im Wertungs-Topo stehen: Griffnummer, Doppelgriff z. B. „13/14“, „-“ oder „x“ = kein Wertungsgriff. Tippe auf einen Buchstaben im Bild, um zum Feld zu springen.",
       topoField: (l) => `Wertung für Griff ${l}`, topoRight: "richtig", or: "oder",
+      topoFollow: "Folgefehler", topoSum: (b, n) => `${b} von ${n} Griffen falsch.`,
+      topoSumFollow: (f) => f === 1 ? "1 weiterer passt zu deiner vorherigen Eingabe (Folgefehler, nicht mitgezählt)." : `${f} weitere passen zu deinen vorherigen Eingaben (Folgefehler, nicht mitgezählt).`,
       topoZoom: "Bild vergrößern", topoUnzoom: "Bild verkleinern",
       topoOffline: "Das Topo-Bild lässt sich gerade nicht laden. Topo-Fragen gibt es nur online – bitte mit dem Internet verbinden.",
       offTitle: "Prüfung mit Zugangscode", offResumeTitle: "Prüfung fortsetzen",
@@ -188,6 +190,8 @@
       kindTopo: "Topo questions", topoTag: "Topo", topoAria: "Route photo with marked holds",
       topoHint: "Label the marked holds as they appear on the scoring topo: hold number, dual hold e.g. “13/14”, “-” or “x” = not a scoring hold. Tap a letter in the image to jump to its field.",
       topoField: (l) => `Score for hold ${l}`, topoRight: "correct", or: "or",
+      topoFollow: "follow-on error", topoSum: (b, n) => `${b} of ${n} holds wrong.`,
+      topoSumFollow: (f) => f === 1 ? "1 more is consistent with your previous answer (follow-on error, not counted)." : `${f} more are consistent with your previous answers (follow-on errors, not counted).`,
       topoZoom: "Enlarge image", topoUnzoom: "Shrink image",
       topoOffline: "The topo image cannot be loaded right now. Topo questions are only available online – please connect to the internet.",
       offTitle: "Exam with access code", offResumeTitle: "Resume exam",
@@ -488,19 +492,60 @@
     return x;
   }
   const topoOk = (given, label) => { const g = topoNorm(given); return !!g && String(label).split("|").includes(g); };
+  // Folgefehler: Griffe werden in Reihenfolge der Lösung durchgegangen. Weicht eine Eingabe ab, zählt ein
+  // späterer Griff trotzdem als richtig (Folgefehler), wenn er zur eigenen vorherigen Eingabe genauso passt wie
+  // die Lösung zur vorherigen Lösung (gleicher Abstand, gleiche Art Einzel-/Doppelgriff, gleicher Griff = gleiche Nummer).
+  // Ergebnis je abgefragtem Griff: "ok" | "follow" | "bad". Gewertet wird die Frage weiterhin nur bei allen "ok".
+  function topoParse(v) {
+    const m = /^(\d{1,3})(?:\/(\d{1,3}))*$/.exec(v || "");
+    if (!m) return null;
+    const n = v.split("/").map(Number);
+    return { lo: n[0], hi: n[n.length - 1], w: n.length, key: v };
+  }
+  function topoGrade(tp, tin) {
+    const res = [];
+    let k = -1;
+    const seq = [];
+    tp.p.forEach((x, i) => {
+      const alts = String(x.l).split("|").map(topoParse).filter(Boolean);
+      if (x.ask) {
+        k++;
+        res[k] = topoOk(tin[k], x.l) ? "ok" : "bad";
+        if (alts.length) seq.push({ i, k, alts });
+      } else if (alts.length) seq.push({ i, k: -1, alts });
+    });
+    seq.sort((a, b) => a.alts[0].lo - b.alts[0].lo || a.i - b.i);
+    let ps = null, pg = null; // vorherige Lösung / vorherige eigene Eingabe
+    for (const e of seq) {
+      if (e.k < 0) { ps = pg = e.alts[0]; continue; }
+      const g = topoParse(topoNorm(tin[e.k]));
+      if (res[e.k] === "ok") { ps = pg = e.alts.find((a) => a.key === g.key) || e.alts[0]; continue; }
+      if (!g) continue; // leer oder „-“: Bezug bleibt beim vorherigen Griff
+      const fit = ps && pg && e.alts.find((s) => (s.key === ps.key ? g.key === pg.key
+        : s.w === g.w && s.hi - s.lo === g.hi - g.lo && g.lo - pg.hi === s.lo - ps.hi));
+      if (fit) res[e.k] = "follow";
+      ps = fit || e.alts[0]; pg = g;
+    }
+    return res;
+  }
+  function topoSummary(gr) {
+    const bad = gr.filter((r) => r === "bad").length, fol = gr.filter((r) => r === "follow").length;
+    if (!fol && !bad) return "";
+    return `<p class="topo-sum small">${t.topoSum(bad, gr.length)}${fol ? ` ${t.topoSumFollow(fol)}` : ""}</p>`;
+  }
   const LETTERS = "ABCDEFGHIJ";
   // mode: "ask" = abgefragte Griffe als A, B, …; "solved" = Lösung (grün/rot je nach Eingabe)
   function topoSvg(q, tin, mode) {
     const tp = q.t, r = Math.max(tp.w, tp.h) * 0.011, fs = r * 2.3;
+    const gr = mode === "solved" ? topoGrade(tp, tin) : [];
     let k = -1;
     const marks = tp.p.map((p) => {
       let label, cls = "tl";
       if (p.ask) {
         k++;
         if (mode === "solved") {
-          const ok = topoOk(tin[k], p.l);
           label = `${LETTERS[k]}: ${p.l.split("|")[0]}`;
-          cls += ok ? " ok" : " bad";
+          cls += gr[k] === "ok" ? " ok" : gr[k] === "follow" ? " fol" : " bad";
         } else { label = LETTERS[k]; cls += " ask"; }
       } else label = p.l;
       const w = (String(label).length * 0.62 + 0.9) * fs, h = fs * 1.35;
@@ -822,15 +867,16 @@
     let body;
     if (q.t) {
       const asked = q.t.p.filter((x) => x.ask);
+      const gr = shown ? topoGrade(q.t, item.tin) : [];
       const fields = asked.map((x, k) => {
-        const ok = shown ? topoOk(item.tin[k], x.l) : null;
-        return `<label class="tin${ok === true ? " correct" : ok === false ? " wrong" : ""}"><span class="tletter">${LETTERS[k]}</span>
+        const ok = shown ? gr[k] !== "bad" : null;
+        return `<label class="tin${gr[k] === "ok" ? " correct" : gr[k] === "follow" ? " follow" : ok === false ? " wrong" : ""}"><span class="tletter">${LETTERS[k]}</span>
           <input id="tin${k}" data-k="${k}" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="15" value="${esc(item.tin[k] || "")}" ${shown ? "disabled" : ""} aria-label="${t.topoField(LETTERS[k])}">
-          ${shown && !ok ? `<span class="tsol">${t.topoRight}: <b>${esc(x.l.split("|").join(` ${t.or} `))}</b></span>` : ""}</label>`;
+          ${shown && gr[k] !== "ok" ? `<span class="tsol">${gr[k] === "follow" ? `${t.topoFollow} · ` : ""}${t.topoRight}: <b>${esc(x.l.split("|").join(` ${t.or} `))}</b></span>` : ""}</label>`;
       }).join("");
       body = `${topoFigure(q, item.tin, shown ? "solved" : "ask")}
         <p class="multi-hint">${t.topoHint}</p>
-        <div class="tins">${fields}</div>`;
+        <div class="tins">${fields}</div>${shown ? topoSummary(gr) : ""}`;
     } else {
       const opts = item.order.map((oi, pos) => {
         const selected = item.sel.includes(oi);
@@ -1086,9 +1132,10 @@
     let ans;
     if (q.t) {
       const asked = q.t.p.filter((x) => x.ask);
-      ans = topoFigure(q, g, "solved") + `<ul class="ans">${asked.map((x, k) => {
-        const right = topoOk(g[k], x.l);
-        return `<li class="${right ? "c" : ""}">${LETTERS[k]}: ${right ? "✓ " : ""}<b>${esc(x.l.split("|").join(` ${t.or} `))}</b>${!right ? ` <span class='muted small'>(${t.yourChoice}: ${esc(g[k] || "–")})</span>` : ""}</li>`;
+      const gr = topoGrade(q.t, g);
+      ans = topoFigure(q, g, "solved") + topoSummary(gr) + `<ul class="ans">${asked.map((x, k) => {
+        const right = gr[k] === "ok";
+        return `<li class="${right ? "c" : ""}">${LETTERS[k]}: ${right ? "✓ " : gr[k] === "follow" ? "↪ " : ""}<b>${esc(x.l.split("|").join(` ${t.or} `))}</b>${!right ? ` <span class='muted small'>(${t.yourChoice}: ${esc(g[k] || "–")}${gr[k] === "follow" ? ` – ${t.topoFollow}` : ""})</span>` : ""}</li>`;
       }).join("")}</ul>`;
     } else {
       ans = `<ul class="ans">${q.o.map((txt, i) => {
