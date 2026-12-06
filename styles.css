@@ -406,3 +406,8 @@ body.modal-open { overflow: hidden; }
 .tin .tsol { flex-basis: 100%; font-size: .85rem; }
 .review summary .x.okx { color: var(--ok); }
 .code-in { font: inherit; font-size: 1.4rem; letter-spacing: .12em; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; text-transform: uppercase; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-2); color: var(--text); max-width: 260px; }
+
+/* Videofragen laufen immer ohne Ton: Lautstärke-Bedienelemente ausblenden (Chrome, Edge, Safari) */
+.qvideo video::-webkit-media-controls-mute-button,
+.qvideo video::-webkit-media-controls-volume-slider,
+.qvideo video::-webkit-media-controls-volume-control-container { display: none !important; }

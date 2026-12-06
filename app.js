@@ -482,12 +482,15 @@
     const box = document.createElement("figure");
     box.className = "qvideo";
     const frag = v.from !== undefined || v.to !== undefined ? `#t=${from}${v.to !== undefined ? "," + v.to : ""}` : "";
-    box.innerHTML = `<video controls playsinline preload="metadata" src="${esc(VIDEO_BASE + v.f + frag)}"></video>
+    box.innerHTML = `<video controls muted playsinline preload="metadata" src="${esc(VIDEO_BASE + v.f + frag)}"></video>
       <figcaption><button class="linkbtn small" type="button">↺ <span></span></button></figcaption>
       <p class="video-off" role="status" hidden></p>`;
     const vid = box.querySelector("video"), off = box.querySelector(".video-off");
     const fail = () => { off.hidden = false; off.textContent = t.videoOffline; vid.hidden = true; box.querySelector("figcaption").hidden = true; };
     vid.addEventListener("error", fail);
+    // Videos immer ohne Ton (auch wenn eine Datei noch Ton enthält)
+    vid.muted = true;
+    vid.addEventListener("volumechange", () => { if (!vid.muted) vid.muted = true; });
     if (!navigator.onLine) fail();
     if (v.to !== undefined) vid.addEventListener("timeupdate", () => { if (vid.currentTime >= v.to) { vid.pause(); vid.currentTime = v.to; } });
     box.querySelector("button").addEventListener("click", () => { vid.currentTime = from; vid.play().catch(() => {}); });
