@@ -1395,6 +1395,11 @@
   });
 
   applyLang();
-  if (/^#(pruefung|exam)$/.test(location.hash)) renderCodeEntry(); else renderHome();
+  const topoIds = () => QUESTIONS.filter((q) => kindOf(q) === "topo").map((q) => q.id);
+  if (/^#(pruefung|exam)$/.test(location.hash)) renderCodeEntry();
+  else if (location.hash === "#topo" && navigator.onLine && topoIds().length) {
+    history.replaceState(null, "", location.pathname + location.search);
+    startSession("learn", topoIds());
+  } else renderHome();
   setTimeout(() => { flushAnswers(); refreshLevels(); }, 1500);
 })();

@@ -28,7 +28,7 @@ Das Skript führt in fester Reihenfolge aus und bricht bei jedem Fehler ab:
 - Feld `stufe` ist eine Entscheidung des Projektinhabers – nicht ohne Rückfrage ändern.
 - Feld `hidden: true` = ausgeblendet (nicht ausgeliefert, bleibt gespeichert).
 - Feld `v` = Videofrage (Video in Google Drive, ausgeliefert über den Admin-Worker, nur online; Details README „Videofragen“). Videos nie ins Repo oder in den Offline-Cache.
-- Feld `t` = Topo-Frage (Routenfoto im Medienspeicher des Admin-Workers, nur online; `t = {img, w, h, p: [{x, y, l, ask?, left?}]}`, Koordinaten in Bildpixeln; Beschriftung `12`, Doppelgriff `13/14`, `-` = kein Wertungsgriff, Alternativen mit `|`). Topo-Fragen haben kein `o`/`a`; abgefragte Griffe (`ask`) beschriften die Nutzer selbst. Normalisierung der Eingabe (`topoNorm`) identisch in `app.js` und Admin-Worker halten.
+- Feld `t` = Topo-Frage (Routenfoto im Medienspeicher des Admin-Workers, nur online; `t = {img, w, h, p: [{x, y, l, ask?, left?}]}`, Koordinaten in Bildpixeln; Beschriftung `12`, Doppelgriff `13/14`, `-` = kein Wertungsgriff, Alternativen mit `|`). Topo-Fragen haben kein `o`/`a`; Direktlink `#topo` startet alle Topo-Fragen im Lernmodus; abgefragte Griffe (`ask`) beschriften die Nutzer selbst. Normalisierung der Eingabe (`topoNorm`) identisch in `app.js` und Admin-Worker halten.
 - Prüfungen mit Zugangscode (`#pruefung`): Fragen, Codes und Auswertung liegen nur im Admin-Worker (D1), nicht in diesem Repo. Das Quiz lädt die Fragen ohne Lösungen über `/api/public/exam/start` und gibt über `/api/public/exam/submit` ab.
 - Fragen bleiben in der Sprache ihres Regelwerks (DAV deutsch, World Climbing englisch).
 - Felder `fk`/`fs` = Fallkette (Schritte werden zusammen gestellt; Regeln in `tools/check.js`, README „Fallketten“).
