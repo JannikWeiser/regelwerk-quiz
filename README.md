@@ -72,7 +72,7 @@ Damit das nie vergessen wird:
 
 ## Admin-Bereich
 
-Fragen bearbeiten, anlegen, ausblenden und löschen: https://comptools-admin.klettern.workers.dev (unauffälliger Punkt „·“ in der Fußzeile hinter „Datenschutz“). Eigenes Repo `comptools-admin`. Änderungen landen als Commit in `data/questions/*.json`, die Action veröffentlicht sie nach 1–2 Minuten.
+Fragen bearbeiten, anlegen, ausblenden und löschen: https://comptools-admin.klettern.workers.dev (Link „Admin“ in der Fußzeile neben Impressum und Datenschutz). Eigenes Repo `comptools-admin`. Änderungen landen als Commit in `data/questions/*.json`, die Action veröffentlicht sie nach 1–2 Minuten.
 
 Fortschritt und „Schwächen wiederholen“ werden pro Gerät im Browser gespeichert (localStorage).
 

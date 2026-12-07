@@ -344,8 +344,6 @@ body.modal-open { overflow: hidden; }
 .update-toast { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 90; background: var(--surface); color: var(--text); border: 1px solid var(--border); box-shadow: var(--shadow); border-radius: 12px; padding: 10px 14px; display: flex; gap: 10px; align-items: center; max-width: calc(100% - 32px); }
 
 /* Unauffälliger Zugang zum Admin-Bereich */
-.footer a.admin-link { color: var(--muted); opacity: .35; text-decoration: none; padding: 0 4px; }
-.footer a.admin-link:hover, .footer a.admin-link:focus-visible { opacity: 1; }
 
 /* Videofragen (nur online) */
 .tag.video { background: var(--accent-soft, color-mix(in srgb, var(--accent) 14%, var(--surface))); color: var(--accent); }
