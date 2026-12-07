@@ -11,6 +11,14 @@
     loc: "Local Organiser (LOC)",
   };
   const ROLE_KEYS = Object.keys(ROLES);
+  // Kurzbeschreibung je Rolle (Erkunden-Ansicht #lageplan)
+  const ROLE_INFO = {
+    rs: { text: "Je einer pro Route bzw. Boulder – bewertet die Versuche dort, sitzt am Schiedsrichtertisch.", ref: "AR §4.4; TO §3.1" },
+    su: { text: "Verantwortet die Prozesse an der Kletterwand und die Wertung, koordiniert Routenschiedsrichter, Sicherungs- und Reinigungspersonal.", ref: "TO §3.1, §3.2" },
+    jp: { text: "Übergeordnete Autorität über alles, was den Wettkampf im Wettkampfbereich betrifft – einschließlich Isolations- und Aufwärmbereich, Call Zone und Coaching Zone.", ref: "TO §2.1, §2.2" },
+    ed: { text: "Überwacht die organisatorischen Belange: Layout, Registrierung, Anti-Doping, Routenbau, Hauptansprechpartner für Ausrichter und Medien (auch Mixed Zone).", ref: "TO §1.1, §1.3" },
+    loc: { text: "Der Ausrichter vor Ort – zuständig für Bereiche außerhalb des Wettkampfgeschehens wie VIP und Gästebetreuung. Was er bereitstellt, prüft der Event Delegate.", ref: "TO §1.1" },
+  };
   // Bereiche: Form [rect x y w h | circle cx cy r | ellipse cx cy rx ry | path d], Beschriftung, zuständige Rolle
   const ZONES = [
     { id: "reg", label: "Registration", role: "ed", shape: ["rect", 40, 40, 230, 80] },
@@ -93,18 +101,21 @@
     s += `<text x="${cx}" y="${ty}" style="font-size:${fs}px"${z.vert ? ` transform="rotate(-90 ${cx} ${cy})"` : ""}>${esc(z.label)}</text>`;
     if (z.sub) s += `<text class="pl-small" x="${cx}" y="${cy + (z.big ? 26 : 11)}">${esc(z.sub)}</text>`;
     if (z.island) { const [, x, y, w, h] = z.shape; s += `<rect class="pl-isl" x="${x - 5}" y="${y - 5}" width="${w + 10}" height="${h + 10}" rx="13"/>`; }
-    return `<g class="pl-z${cls}" data-zone="${z.id}">${s}</g>`;
+    return `<g class="pl-z pl-r-${z.role}${cls}" data-zone="${z.id}"${ATTR(z)}>${s}</g>`;
   }
   // opts: { ask: Bereich, der markiert wird; solved: true → Linie der zuständigen Rolle zeigen; label: Text für Screenreader }
+  let ATTR = () => "";
   function svg(opts) {
     opts = opts || {};
+    // interactive: Bereiche per Klick/Tastatur wählbar; sel: gewählter Bereich
+    ATTR = opts.interactive ? (z) => ` tabindex="0" role="button" aria-label="${esc(z.label)}"${opts.sel === z.id ? ' aria-pressed="true"' : ""}` : () => "";
     if (!HOLDS) HOLDS = holds();
     const ask = opts.ask ? byId(opts.ask) : null;
     const showRole = opts.solved && ask ? ask.role : null;
-    const cls = (z) => (ask && ask.id === z.id ? " pl-ask" : "") + (showRole && ask.id === z.id ? " pl-" + z.role : "");
+    const cls = (z) => (ask && ask.id === z.id ? " pl-ask" : "") + (showRole && ask.id === z.id ? " pl-" + z.role : "") + (opts.sel === z.id ? " pl-sel" : "");
     let s = `<rect class="pl-floor" x="20" y="20" width="860" height="1140" rx="30"/>`;
     s += `<path class="pl-wall" d="M390 300 L650 300 L680 600 L360 600 Z"/>`;
-    s += LANES.map((L, i) => `<g class="pl-z pl-lane${cls(L)}" data-zone="${L.id}"><path class="pl-s" d="M${L.t0} 304 L${L.t1} 304 L${L.b1} 598 L${L.b0} 598 Z"/>${HOLDS[i]}` +
+    s += LANES.map((L, i) => `<g class="pl-z pl-lane pl-r-rs${cls(L)}" data-zone="${L.id}"${ATTR(L)}><path class="pl-s" d="M${L.t0} 304 L${L.t1} 304 L${L.b1} 598 L${L.b0} 598 Z"/>${HOLDS[i]}` +
       `<circle class="pl-tag" cx="${L.cx}" cy="588" r="9"/><text x="${L.cx}" y="589" style="font-size:12px">${i + 1}</text></g>`).join("");
     s += ZONES.filter((z) => !z.island).map((z) => zoneSvg(z, cls(z))).join("");
     s += LANES.map((L) => `<path class="pl-wire" d="M${L.cx} 598 L${L.cx} 692"/><circle class="pl-seat" cx="${L.cx}" cy="696" r="5"/>`).join("");
@@ -114,7 +125,7 @@
     return `<svg class="plan-svg${ask ? " has-ask" : ""}" viewBox="0 0 900 1230" role="img" aria-label="${esc(label)}">${s}</svg>`;
   }
 
-  const PLAN = { ROLES, ROLE_KEYS, ZONES, LANES, AREAS, byId, svg, ids: ALL.map((z) => z.id) };
+  const PLAN = { ROLES, ROLE_KEYS, ROLE_INFO, ZONES, LANES, AREAS, byId, svg, ids: ALL.map((z) => z.id) };
   if (typeof module !== "undefined" && module.exports) module.exports = PLAN;
   else root.PLAN = PLAN;
 })(typeof window !== "undefined" ? window : globalThis);

@@ -97,7 +97,9 @@
       kinds: "Fragenart", kindText: "Textfragen", kindVideo: "Videofragen",
       kindHint: "Mehrere gewählt = gemischt. Video- und Topo-Fragen brauchen eine Internetverbindung.",
       kindOffline: "Du bist offline – Video- und Topo-Fragen sind nur mit Internetverbindung verfügbar.",
-      kindTopo: "Topo-Fragen", topoTag: "Topo", planTag: "Lageplan", topoAria: "Routenfoto mit eingezeichneten Griffen",
+      kindTopo: "Topo-Fragen", topoTag: "Topo", planTag: "Lageplan", planTitle: "Lageplan – wer ist zuständig?",
+      planIntro: "Bereich im Plan anklicken, um die Zuständigkeit zu sehen – oder eine Rolle wählen, um ihren Bereich hervorzuheben. Nach Nationalem Regelwerk Klettern 27.1.",
+      planPick: "Bereich im Plan anklicken.", planPractice: "Lageplan-Fragen üben", topoAria: "Routenfoto mit eingezeichneten Griffen",
       topoHint: "Beschrifte die markierten Griffe so, wie sie im Wertungs-Topo stehen: Griffnummer, Doppelgriff z. B. „13/14“, „-“ oder „x“ = kein Wertungsgriff. Tippe auf einen Buchstaben im Bild, um zum Feld zu springen.",
       topoField: (l) => `Wertung für Griff ${l}`, topoRight: "richtig", or: "oder",
       topoFollow: "Folgefehler", topoSum: (b, n) => `${b} von ${n} Griffen falsch.`,
@@ -187,7 +189,9 @@
       kinds: "Question type", kindText: "Text questions", kindVideo: "Video questions",
       kindHint: "Several selected = mixed. Video and topo questions need an internet connection.",
       kindOffline: "You are offline – video and topo questions are only available online.",
-      kindTopo: "Topo questions", topoTag: "Topo", planTag: "Venue plan", topoAria: "Route photo with marked holds",
+      kindTopo: "Topo questions", topoTag: "Topo", planTag: "Venue plan", planTitle: "Venue plan – who is responsible?",
+      planIntro: "Click an area to see who is responsible – or pick a role to highlight its area. Based on the German national rulebook (DAV 27.1), in German.",
+      planPick: "Click an area in the plan.", planPractice: "Practise venue plan questions", topoAria: "Route photo with marked holds",
       topoHint: "Label the marked holds as they appear on the scoring topo: hold number, dual hold e.g. “13/14”, “-” or “x” = not a scoring hold. Tap a letter in the image to jump to its field.",
       topoField: (l) => `Score for hold ${l}`, topoRight: "correct", or: "or",
       topoFollow: "follow-on error", topoSum: (b, n) => `${b} of ${n} holds wrong.`,
@@ -1151,6 +1155,49 @@
     return `<figure class="qplan">${PLAN.svg({ ask: q.pl.z, solved })}</figure>`;
   }
 
+  // ---------- Lageplan erkunden (#lageplan) ----------
+  // Zu einem Bereich die Lageplan-Frage (Erklärung, Regelverweis); Routen ohne eigene Frage nutzen die Routen-Frage
+  const planIds = () => QUESTIONS.filter((q) => q.pl && window.PLAN && PLAN.byId(q.pl.z)).map((q) => q.id);
+  function planQ(z) {
+    const qs = QUESTIONS.filter((q) => q.pl);
+    return qs.find((q) => q.pl.z === z.id) || (z.role === "rs" ? qs.find((q) => PLAN.byId(q.pl.z)?.role === "rs" && /^r\d$/.test(q.pl.z)) : null);
+  }
+  function renderPlan(sel, focus) {
+    releaseVideo();
+    stopTimer();
+    session = null;
+    rerender = () => renderPlan(sel, focus);
+    const z = sel ? PLAN.byId(sel) : null, q = z ? planQ(z) : null;
+    const chip = (k) => `<span class="plan-role"><span class="plan-sw sw-${k}"></span>${esc(PLAN.ROLES[k])}</span>`;
+    const info = z
+      ? `<h2>${esc(z.label)}</h2>${chip(z.role)}${q ? `<p lang="de">${esc(q.e)}</p><p class="ref small">${t.ref}: <b lang="de">${refHtml(q)}</b></p>` : ""}`
+      : `<p class="muted">${t.planPick}</p>`;
+    const legend = `<ul class="plan-legend">${PLAN.ROLE_KEYS.map((k) => `<li><button type="button" data-role="${k}" aria-pressed="${focus === k}">
+      <span class="plan-sw sw-${k}"></span><span><b lang="de">${esc(PLAN.ROLES[k])}</b><small lang="de">${esc(PLAN.ROLE_INFO[k].text)}</small></span></button></li>`).join("")}</ul>`;
+    app.innerHTML = `
+      <div class="section-title" style="margin-top:12px"><h1 style="margin:0">${t.planTitle}</h1></div>
+      <p class="muted">${t.planIntro}</p>
+      <div class="plan-explore">
+        <div class="card plan-box" data-focus="${focus || ""}">${PLAN.svg({ interactive: true, sel })}</div>
+        <div class="card plan-side" aria-live="polite">${info}<hr>${legend}</div>
+      </div>
+      <div class="actions">
+        <button class="btn secondary" type="button" id="toHome">${t.home}</button>
+        ${planIds().length ? `<button class="btn" type="button" id="planQuiz">${t.planPractice}</button>` : ""}
+      </div>`;
+    const box = app.querySelector(".plan-box");
+    const pick = (g) => { renderPlan(g.dataset.zone === sel ? null : g.dataset.zone, focus); app.querySelector(`[data-zone="${g.dataset.zone}"]`)?.focus(); };
+    box.addEventListener("click", (ev) => { const g = ev.target.closest("[data-zone]"); if (g) pick(g); });
+    box.addEventListener("keydown", (ev) => { const g = ev.target.closest("[data-zone]"); if (g && (ev.key === "Enter" || ev.key === " ")) { ev.preventDefault(); pick(g); } });
+    app.querySelectorAll(".plan-legend [data-role]").forEach((b) => b.addEventListener("click", () => {
+      renderPlan(sel, focus === b.dataset.role ? null : b.dataset.role);
+      app.querySelector(`[data-role="${b.dataset.role}"]`)?.focus();
+    }));
+    document.getElementById("toHome").addEventListener("click", renderHome);
+    const pq = document.getElementById("planQuiz");
+    if (pq) pq.addEventListener("click", () => startSession("learn", shuffle(planIds())));
+  }
+
   // Aufklappbarer Eintrag in Auswertungen: Antworten bzw. Topo mit Lösung, Erklärung, Regelverweis
   function reviewItem(q, given, ok) {
     const ql = langOf(q);
@@ -1463,6 +1510,13 @@
     else if (exam && ev.key === "ArrowLeft") prev();
   });
 
+  // Direktlink #lageplan auch bei bereits geöffneter Seite (nicht während einer laufenden Sitzung)
+  window.addEventListener("hashchange", () => {
+    if (location.hash !== "#lageplan" || !window.PLAN || (session && !session.finished)) return;
+    history.replaceState(null, "", location.pathname + location.search);
+    renderPlan();
+  });
+
   window.addEventListener("beforeunload", (ev) => {
     if (session && session.mode === "official") saveOfficial();
     if (session && !session.finished && session.items.some(answered)) { ev.preventDefault(); ev.returnValue = ""; }
@@ -1471,6 +1525,10 @@
   applyLang();
   const topoIds = () => QUESTIONS.filter((q) => kindOf(q) === "topo").map((q) => q.id);
   if (/^#(pruefung|exam)$/.test(location.hash)) renderCodeEntry();
+  else if (location.hash === "#lageplan" && window.PLAN) {
+    history.replaceState(null, "", location.pathname + location.search);
+    renderPlan();
+  }
   else if (location.hash === "#topo" && navigator.onLine && topoIds().length) {
     history.replaceState(null, "", location.pathname + location.search);
     startSession("learn", topoIds());
