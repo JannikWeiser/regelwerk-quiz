@@ -16,7 +16,7 @@
     rs: { text: "Je einer pro Route bzw. Boulder – bewertet die Versuche dort, sitzt am Schiedsrichtertisch.", ref: "AR §4.4; TO §3.1" },
     su: { text: "Verantwortet die Prozesse an der Kletterwand und die Wertung, koordiniert Routenschiedsrichter, Sicherungs- und Reinigungspersonal.", ref: "TO §3.1, §3.2" },
     jp: { text: "Übergeordnete Autorität über alles, was den Wettkampf im Wettkampfbereich betrifft – einschließlich Isolations- und Aufwärmbereich, Call Zone und Coaching Zone.", ref: "TO §2.1, §2.2" },
-    ed: { text: "Überwacht die organisatorischen Belange: Layout, Registrierung, Anti-Doping, Routenbau, Hauptansprechpartner für Ausrichter und Medien (auch Mixed Zone).", ref: "TO §1.1, §1.3" },
+    ed: { text: "Überwacht die organisatorischen Belange: Layout, Registrierung, Anti-Doping, Routenbau, Hauptansprechpartner für Ausrichter und Medien (auch Mixed Zone und Kiss & Cry).", ref: "TO §1.1, §1.3" },
     loc: { text: "Der Ausrichter vor Ort – zuständig für Bereiche außerhalb des Wettkampfgeschehens wie VIP und Gästebetreuung. Was er bereitstellt, prüft der Event Delegate.", ref: "TO §1.1" },
   };
   // Bereiche: Form [rect x y w h | circle cx cy r | ellipse cx cy rx ry | path d], Beschriftung, zuständige Rolle
@@ -29,8 +29,8 @@
     { id: "res", label: "Result Service", role: "jp", shape: ["rect", 40, 420, 190, 50] },
     { id: "vid", label: "Videosystem", sub: "Einsprüche", role: "jp", shape: ["rect", 40, 478, 190, 52] },
     { id: "off", label: "Officials Office", role: "jp", shape: ["rect", 236, 420, 56, 110], vert: true },
-    { id: "mixed", label: "Mixed Zone", role: "ed", shape: ["ellipse", 190, 622, 82, 42] },
-    { id: "wc2", label: "WC", role: "jp", shape: ["circle", 330, 640, 24] },
+    { id: "mixed", label: "Mixed Zone", role: "ed", shape: ["ellipse", 172, 640, 80, 42] },
+    { id: "kc", label: "Kiss & Cry", sub: "Zone", role: "ed", shape: ["rect", 262, 602, 76, 76], small: true },
     { id: "fop", label: "Mattenbereich / Stage", sub: "Field of Play", role: "su", shape: ["rect", 366, 608, 308, 64] },
     { id: "judges", label: "Schiedsrichtertisch", sub: "ein Platz je Route", role: "rs", shape: ["rect", 366, 696, 308, 50] },
     { id: "rb", label: "Routenbau", role: "ed", shape: ["rect", 700, 634, 96, 46], small: true, island: true },
@@ -52,7 +52,7 @@
   // Zuständigkeitsbereiche als Linien (wie in der Skizze)
   const AREAS = {
     ed: "M30 30 L870 30 L870 1155 L30 1155 Z",
-    jp: "M280 145 L430 145 L430 38 L856 38 L856 500 L745 500 L745 825 L356 825 L300 690 L300 548 L36 548 L36 410 L280 410 Z",
+    jp: "M280 145 L430 145 L430 38 L856 38 L856 500 L745 500 L745 825 L356 825 L344 690 L344 560 L300 548 L36 548 L36 410 L280 410 Z",
     su: "M345 290 L695 290 L712 600 L712 758 L356 758 L352 680 Z",
     loc: "M628 1160 L872 1160 L872 1228 L628 1228 Z",
   };
