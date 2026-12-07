@@ -99,7 +99,7 @@
       kindOffline: "Du bist offline – Video- und Topo-Fragen sind nur mit Internetverbindung verfügbar.",
       kindTopo: "Topo-Fragen", topoTag: "Topo", planTag: "Lageplan", planTitle: "Lageplan – wer ist zuständig?",
       planIntro: "Bereich im Plan anklicken, um die Zuständigkeit zu sehen – oder eine Rolle wählen, um ihren Bereich hervorzuheben. Nach Nationalem Regelwerk Klettern 27.1.",
-      planPick: "Bereich im Plan anklicken.", planMulti: "Alle zutreffenden Bereiche im Plan anklicken – mehrere möglich.", planMiss: "Fehlt", planBad: "Nicht zuständig", planPractice: "Lageplan-Fragen üben", topoAria: "Routenfoto mit eingezeichneten Griffen",
+      planPick: "Bereich im Plan anklicken.", modePlan: "Lageplan", modePlanDesc: "Wer ist wofür zuständig? Plan erkunden und Lageplan-Fragen üben.", planMulti: "Alle zutreffenden Bereiche im Plan anklicken – mehrere möglich.", planMiss: "Fehlt", planBad: "Nicht zuständig", planPractice: "Lageplan-Fragen üben", topoAria: "Routenfoto mit eingezeichneten Griffen",
       topoHint: "Beschrifte die markierten Griffe so, wie sie im Wertungs-Topo stehen: Griffnummer, Doppelgriff z. B. „13/14“, „-“ oder „x“ = kein Wertungsgriff. Tippe auf einen Buchstaben im Bild, um zum Feld zu springen.",
       topoField: (l) => `Wertung für Griff ${l}`, topoRight: "richtig", or: "oder",
       topoFollow: "Folgefehler", topoSum: (b, n) => `${b} von ${n} Griffen falsch.`,
@@ -191,7 +191,7 @@
       kindOffline: "You are offline – video and topo questions are only available online.",
       kindTopo: "Topo questions", topoTag: "Topo", planTag: "Venue plan", planTitle: "Venue plan – who is responsible?",
       planIntro: "Click an area to see who is responsible – or pick a role to highlight its area. Based on the German national rulebook (DAV 27.1), in German.",
-      planPick: "Click an area in the plan.", planMulti: "Click all matching areas in the plan – several possible.", planMiss: "Missing", planBad: "Not responsible", planPractice: "Practise venue plan questions", topoAria: "Route photo with marked holds",
+      planPick: "Click an area in the plan.", modePlan: "Venue plan", modePlanDesc: "Who is responsible for what? Explore the plan and practise venue plan questions.", planMulti: "Click all matching areas in the plan – several possible.", planMiss: "Missing", planBad: "Not responsible", planPractice: "Practise venue plan questions", topoAria: "Route photo with marked holds",
       topoHint: "Label the marked holds as they appear on the scoring topo: hold number, dual hold e.g. “13/14”, “-” or “x” = not a scoring hold. Tap a letter in the image to jump to its field.",
       topoField: (l) => `Score for hold ${l}`, topoRight: "correct", or: "or",
       topoFollow: "follow-on error", topoSum: (b, n) => `${b} of ${n} holds wrong.`,
@@ -676,6 +676,11 @@
           <strong>${load(OFFICIAL_KEY, null) ? t.offResumeTitle : t.offTitle}</strong>
           <span class="desc">${t.offDesc}</span>
         </button>
+        ${window.PLAN ? `<button class="mode" data-mode="plan" type="button">
+          <span class="icon" aria-hidden="true">▦</span>
+          <strong>${t.modePlan}</strong>
+          <span class="desc">${t.modePlanDesc}</span>
+        </button>` : ""}
       </div>
 
       <div class="section-title">
@@ -714,6 +719,7 @@
       const m = b.dataset.mode;
       if (m === "review") startReview();
       else if (m === "official") renderCodeEntry();
+      else if (m === "plan") { renderPlan(); window.scrollTo({ top: 0 }); }
       else renderSetup(m);
     }));
     document.getElementById("shareBox").addEventListener("change", (ev) => {
