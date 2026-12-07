@@ -13,6 +13,22 @@
     loc: "Local Organiser (LOC)",
   };
   const ROLE_KEYS = Object.keys(ROLES);
+  // Englische Fassung (World Climbing): Rollennamen und Bereichsbeschriftungen [label, sub]
+  const ROLES_EN = {
+    rs: "Route/Boulder Judge",
+    su: "International Judge",
+    jp: "Jury President",
+    ed: "Event Delegate",
+    loc: "Local Organiser (LOC)",
+  };
+  const EN = {
+    reg: ["Registration"], iso: ["Isolation zone", "with warm-up wall"], wc1: ["WC", "Athletes"], call: ["Call Zone"],
+    ad: ["Anti-Doping"], res: ["Results Service"], vid: ["Video system", "Appeals"], off: ["Officials Office"],
+    mixed: ["Mixed Zone"], kc: ["Kiss & Cry", "Zone"], fop: ["Matting / Stage", "Field of Play"],
+    judges: ["Judges’ table", "one seat per route"], rb: ["Routesetting"], coach: ["Coaches"], mod: ["Speaker"],
+    media: ["Media"], med: ["+", "First aid"], pub: ["Spectators"], press: ["Press"], tv: ["TV"],
+    lager: ["Hold storage"], vip: ["VIP"],
+  };
   // Kurzbeschreibung je Rolle (Erkunden-Ansicht #lageplan)
   const ROLE_INFO = {
     rs: { text: "Je einer pro Route bzw. Boulder – bewertet die Versuche an dieser Route bzw. diesem Boulder (Route und Mattenbereich, gemeinsam mit dem DAV-Schiedsrichter).", ref: "AR §4.4; TO §3.1" },
@@ -62,8 +78,11 @@
   const ALL = ZONES.concat(LANES);
   const byId = (id) => ALL.find((z) => z.id === id);
   // Rollen-Fragen: anklickbare Bereiche in fester Reihenfolge (Index = Antwortindex), Namen = Antworttexte
-  const nameOf = (z) => (z.label === "+" ? z.sub : z.label);
-  const PICK_NAMES = ALL.map(nameOf);
+  // Beschriftung je Sprache ("de" | "en"); Routen: "Route n" in beiden Sprachen
+  const txt = (z, lang) => (lang === "en" && EN[z.id] ? { label: EN[z.id][0], sub: EN[z.id][1] } : { label: z.label, sub: z.sub });
+  const nameOf = (z, lang) => { const x = txt(z, lang); return x.label === "+" ? x.sub : x.label; };
+  const PICK_NAMES = ALL.map((z) => nameOf(z));
+  const PICK_NAMES_EN = ALL.map((z) => nameOf(z, "en"));
   // Alle zuständigen Rollen eines Bereichs (Hauptrolle zuerst)
   const rolesOf = (z) => [z.role].concat(z.also || []);
   // Bereichs-Frage pl.z: richtige Antworten = Indizes der Rollen in ROLE_KEYS (aufsteigend)
@@ -101,16 +120,17 @@
     if (k === "ellipse") return { el: `<ellipse class="pl-s" cx="${a[0]}" cy="${a[1]}" rx="${a[2]}" ry="${a[3]}"/>`, c: [a[0], a[1]] };
     return { el: `<path class="pl-s" d="${a[0]}"/>`, c: z.at };
   }
-  function zoneSvg(z, cls) {
+  function zoneSvg(z, cls, lang) {
     const { el, c } = shapeSvg(z);
+    const x = txt(z, lang);
     const [cx, cy] = c;
     let s = "";
     if (z.island) { const [, x, y, w, h] = z.shape; s += `<rect class="pl-halo" x="${x - 6}" y="${y - 6}" width="${w + 12}" height="${h + 12}" rx="14"/>`; }
     s += el;
     const fs = z.big ? 34 : z.small || z.vert ? 13 : 15;
-    const ty = z.big ? cy - 8 : z.sub ? cy - 9 : cy;
-    s += `<text x="${cx}" y="${ty}" style="font-size:${fs}px"${z.vert ? ` transform="rotate(-90 ${cx} ${cy})"` : ""}>${esc(z.label)}</text>`;
-    if (z.sub) s += `<text class="pl-small" x="${cx}" y="${cy + (z.big ? 26 : 11)}">${esc(z.sub)}</text>`;
+    const ty = z.big ? cy - 8 : x.sub ? cy - 9 : cy;
+    s += `<text x="${cx}" y="${ty}" style="font-size:${fs}px"${z.vert ? ` transform="rotate(-90 ${cx} ${cy})"` : ""}>${esc(x.label)}</text>`;
+    if (x.sub) s += `<text class="pl-small" x="${cx}" y="${cy + (z.big ? 26 : 11)}">${esc(x.sub)}</text>`;
     if (z.island) { const [, x, y, w, h] = z.shape; s += `<rect class="pl-isl" x="${x - 5}" y="${y - 5}" width="${w + 10}" height="${h + 10}" rx="13"/>`; }
     return `<g class="pl-z ${rolesOf(z).map((k) => "pl-r-" + k).join(" ")}${cls}" data-zone="${z.id}"${ATTR(z)}>${s}</g>`;
   }
@@ -122,7 +142,8 @@
     // pick: Rollen-Frage – Liste gewählter Bereiche (Mehrfachauswahl); grade: {Bereich: "ok"|"bad"|"miss"} nach dem Prüfen
     const pick = opts.pick || null, grade = opts.grade || null;
     const pressed = (z) => (pick ? pick.includes(z.id) : opts.sel === z.id);
-    ATTR = opts.interactive ? (z) => ` tabindex="0" role="${pick ? "checkbox" : "button"}" aria-label="${esc(nameOf(z))}"${pick ? ` aria-checked="${pressed(z)}"` : pressed(z) ? ' aria-pressed="true"' : ""}` : () => "";
+    const lang = opts.lang === "en" ? "en" : "de";
+    ATTR = opts.interactive ? (z) => ` tabindex="0" role="${pick ? "checkbox" : "button"}" aria-label="${esc(nameOf(z, lang))}"${pick ? ` aria-checked="${pressed(z)}"` : pressed(z) ? ' aria-pressed="true"' : ""}` : () => "";
     if (!HOLDS) HOLDS = holds();
     const ask = opts.ask ? byId(opts.ask) : null;
     const showRole = opts.solved ? (ask ? rolesOf(ask) : opts.role ? [opts.role] : null) : null;
@@ -132,15 +153,15 @@
     s += `<path class="pl-wall" d="M390 300 L650 300 L680 600 L360 600 Z"/>`;
     s += LANES.map((L, i) => `<g class="pl-z pl-lane ${rolesOf(L).map((k) => "pl-r-" + k).join(" ")}${cls(L)}" data-zone="${L.id}"${ATTR(L)}><path class="pl-s" d="M${L.t0} 304 L${L.t1} 304 L${L.b1} 598 L${L.b0} 598 Z"/>${HOLDS[i]}` +
       `<circle class="pl-tag" cx="${L.cx}" cy="588" r="9"/><text x="${L.cx}" y="589" style="font-size:12px">${i + 1}</text></g>`).join("");
-    s += ZONES.filter((z) => !z.island).map((z) => zoneSvg(z, cls(z))).join("");
+    s += ZONES.filter((z) => !z.island).map((z) => zoneSvg(z, cls(z), lang)).join("");
     s += LANES.map((L) => `<path class="pl-wire" d="M${L.cx} 598 L${L.cx} 692"/><circle class="pl-seat" cx="${L.cx}" cy="696" r="5"/>`).join("");
     s += ["ed", "jp", "su", "loc"].map((k) => `<path class="pl-area pl-a-${k}${showRole ? (showRole.includes(k) ? " on" : " off") : ""}" d="${AREAS[k]}"/>`).join("");
-    s += ZONES.filter((z) => z.island).map((z) => zoneSvg(z, cls(z))).join("");
-    const label = opts.label || (ask ? "Lageplan, markiert: " + ask.label : "Lageplan der Wettkampfstätte");
+    s += ZONES.filter((z) => z.island).map((z) => zoneSvg(z, cls(z), lang)).join("");
+    const label = opts.label || (lang === "en" ? (ask ? "Venue plan, marked: " + nameOf(ask, lang) : "Venue plan") : ask ? "Lageplan, markiert: " + nameOf(ask) : "Lageplan der Wettkampfstätte");
     return `<svg class="plan-svg${ask || pick ? " has-ask" : ""}${pick ? " has-pick" : ""}" viewBox="0 0 900 1230" role="img" aria-label="${esc(label)}">${s}</svg>`;
   }
 
-  const PLAN = { ROLES, ROLE_KEYS, ROLE_INFO, ZONES, LANES, AREAS, byId, svg, ids: ALL.map((z) => z.id), PICK_NAMES, roleAnswers, zoneAnswers, rolesOf, nameOf };
+  const PLAN = { ROLES, ROLE_KEYS, ROLE_INFO, ZONES, LANES, AREAS, byId, svg, ids: ALL.map((z) => z.id), PICK_NAMES, PICK_NAMES_EN, ROLES_EN, roleAnswers, zoneAnswers, rolesOf, nameOf };
   if (typeof module !== "undefined" && module.exports) module.exports = PLAN;
   else root.PLAN = PLAN;
 })(typeof window !== "undefined" ? window : globalThis);

@@ -1157,6 +1157,8 @@
 
   // Lageplan-Frage: Plan mit markiertem Bereich; nach dem Prüfen zusätzlich die Linie der zuständigen Rolle.
   // Rollen-Frage (pl.r): Bereiche anklicken (sel = Indizes in PLAN.ids); nach dem Prüfen richtig/falsch/fehlend markiert.
+  // Sprache des Plans = Sprache des Regelwerks der angezeigten Frage (World Climbing: Englisch)
+  const planLang = (q) => (RB[q.rb] && RB[q.rb].lang) || "de";
   const isPick = (q) => !!(q && q.pl && q.pl.r && window.PLAN && PLAN.ROLES[q.pl.r]);
   function pickGrade(q, sel) {
     const g = {};
@@ -1166,7 +1168,7 @@
   }
   function pickSummary(q, sel) {
     const g = pickGrade(q, sel), row = (k, label) => {
-      const n = PLAN.ids.filter((id) => g[id] === k).map((id) => esc(PLAN.nameOf(PLAN.byId(id))));
+      const n = PLAN.ids.filter((id) => g[id] === k).map((id) => esc(PLAN.nameOf(PLAN.byId(id), planLang(q))));
       return n.length ? `<li class="${k}"><b>${label}:</b> ${n.join(", ")}</li>` : "";
     };
     return `<ul class="pick-sum">${row("ok", "✓")}${row("miss", t.planMiss)}${row("bad", t.planBad)}</ul>`;
@@ -1175,10 +1177,10 @@
     if (!q.pl || !window.PLAN) return "";
     if (isPick(q)) {
       const s = sel || [], pick = s.map((i) => PLAN.ids[i]);
-      return `<figure class="qplan pick">${PLAN.svg({ interactive: !!active, pick, grade: solved ? pickGrade(q, s) : null, solved, role: q.pl.r, label: q.q })}</figure>`;
+      return `<figure class="qplan pick">${PLAN.svg({ interactive: !!active, pick, grade: solved ? pickGrade(q, s) : null, solved, role: q.pl.r, label: q.q, lang: planLang(q) })}</figure>`;
     }
     if (!PLAN.byId(q.pl.z)) return "";
-    return `<figure class="qplan">${PLAN.svg({ ask: q.pl.z, solved })}</figure>`;
+    return `<figure class="qplan">${PLAN.svg({ ask: q.pl.z, solved, lang: planLang(q) })}</figure>`;
   }
 
   // Aufklappbarer Eintrag in Auswertungen: Antworten bzw. Topo mit Lösung, Erklärung, Regelverweis

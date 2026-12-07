@@ -75,6 +75,10 @@ for (const q of Q) {
     else if (JSON.stringify(q.o) !== JSON.stringify(roles) || JSON.stringify(q.a) !== JSON.stringify(PLAN.zoneAnswers(z.id)))
       fail(q.id, `Lageplan: Antworten müssen die Rollen aus plan.js sein, richtig „${PLAN.rolesOf(z).map((k) => PLAN.ROLES[k]).join("“ + „")}“`);
     if (q.t !== undefined || q.v !== undefined) fail(q.id, "Lageplan-Frage ohne Topo/Video");
+    // Englische Fassung (World Climbing): regelwerksübergreifend, tr.o = englische Rollen bzw. Bereiche aus plan.js
+    const trO = q.pl && q.pl.r !== undefined ? PLAN.PICK_NAMES_EN : PLAN.ROLE_KEYS.map((k) => PLAN.ROLES_EN[k]);
+    if (q.all !== true || !q.tr || JSON.stringify(q.tr.o) !== JSON.stringify(trO))
+      fail(q.id, "Lageplan-Frage braucht all: true und tr mit englischen Antworten aus plan.js (ROLES_EN bzw. PICK_NAMES_EN)");
   }
   if (q.fk !== undefined || q.fs !== undefined) {
     // Fallkette: Ketten-ID wie „LK1“, Schritt 1…n
