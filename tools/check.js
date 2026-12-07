@@ -64,9 +64,14 @@ for (const q of Q) {
   }
   if (q.pl !== undefined) {
     // Lageplan-Frage: Bereich im Plan (plan.js), Antworten = Rollen in fester Reihenfolge, richtig = zuständige Rolle des Bereichs
+    // Rollen-Frage pl.r: Antworten = alle Bereiche (PLAN.PICK_NAMES), richtig = Bereiche der Rolle
     const z = q.pl && PLAN.byId(q.pl.z);
     const roles = PLAN.ROLE_KEYS.map((k) => PLAN.ROLES[k]);
-    if (!z) fail(q.id, "pl.z (Bereich im Lageplan) unbekannt");
+    if (q.pl && q.pl.r !== undefined) {
+      if (q.pl.z !== undefined || !PLAN.ROLES[q.pl.r]) fail(q.id, "pl.r (Rolle) unbekannt oder zusammen mit pl.z");
+      else if (JSON.stringify(q.o) !== JSON.stringify(PLAN.PICK_NAMES) || JSON.stringify(q.a) !== JSON.stringify(PLAN.roleAnswers(q.pl.r)))
+        fail(q.id, "Lageplan-Rollenfrage: o/a passen nicht zu plan.js (Bereiche neu eintragen: o = PLAN.PICK_NAMES, a = PLAN.roleAnswers)");
+    } else if (!z) fail(q.id, "pl.z (Bereich im Lageplan) unbekannt");
     else if (JSON.stringify(q.o) !== JSON.stringify(roles) || q.a.length !== 1 || q.a[0] !== PLAN.ROLE_KEYS.indexOf(z.role))
       fail(q.id, `Lageplan: Antworten müssen die Rollen aus plan.js sein, richtig „${PLAN.ROLES[z.role]}“`);
     if (q.t !== undefined || q.v !== undefined) fail(q.id, "Lageplan-Frage ohne Topo/Video");

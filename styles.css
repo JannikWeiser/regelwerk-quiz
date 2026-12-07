@@ -479,3 +479,14 @@ body.modal-open { overflow: hidden; }
 .plan-box[data-focus="loc"] .pl-z:not(.pl-r-loc) { opacity: .25; }
 .plan-box[data-focus="loc"] .pl-area:not(.pl-a-loc) { opacity: .08; }
 .plan-box[data-focus="loc"] .pl-a-loc { stroke-width: 6; }
+
+/* Lageplan-Rollenfragen (pl.r): Bereiche anklicken */
+.qplan.pick .pl-z[tabindex] { cursor: pointer; }
+.qplan.pick .pl-z[tabindex]:focus { outline: none; }
+.qplan.pick .pl-z[tabindex]:hover .pl-s, .qplan.pick .pl-z[tabindex]:focus-visible .pl-s { stroke: var(--accent); stroke-width: 3; }
+.plan-svg .pl-pick .pl-s { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 4; }
+.plan-svg .pl-g-ok .pl-s { fill: color-mix(in srgb, var(--ok, #16a34a) 22%, transparent); stroke: var(--ok, #16a34a); stroke-width: 4; }
+.plan-svg .pl-g-bad .pl-s { fill: color-mix(in srgb, var(--bad, #dc2626) 18%, transparent); stroke: var(--bad, #dc2626); stroke-width: 4; }
+.plan-svg .pl-g-miss .pl-s { fill: none; stroke: var(--ok, #16a34a); stroke-width: 4; stroke-dasharray: 8 5; }
+.pick-sum { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 4px; font-size: 14.5px; }
+.pick-sum .miss b, .pick-sum .ok b { color: var(--ok, #16a34a); } .pick-sum .bad b { color: var(--bad, #dc2626); }

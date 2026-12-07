@@ -60,6 +60,7 @@ Damit das nie vergessen wird:
 - Eigener, schematischer Lageplan einer Wettkampfstätte (`plan.js`): Isolation, Call Zone, Wand mit 4 Routen, Schiedsrichtertisch, Coaches, Media, Publikum usw. sowie die Zuständigkeitslinien von Routen-/Boulderschiedsrichtern, DAV-Schiedsrichter, Jurypräsident, Event Delegate und Local Organiser.
 - Erkunden: Direktlink https://quiz.comptools.cloud/#lageplan – Bereich anklicken zeigt Zuständigkeit, Erklärung und Regelverweis (aus der jeweiligen Lageplan-Frage); eine Rolle in der Legende hebt ihren Bereich hervor; Knopf „Lageplan-Fragen üben“.
 - Frage: ein Bereich ist markiert, man wählt die zuständige Rolle. Nach dem Prüfen erscheint die Linie der zuständigen Rolle im Plan. Fragen G72–G94 (DAV, Allgemein, je Bereich eine).
+- Umgekehrt (Rollen-Frage, `"pl": {"r": "jp"}`): „Klicke alle Bereiche an, für die … zuständig ist“ – Bereiche im Plan anklicken (Mehrfachauswahl), nach dem Prüfen grün = richtig, rot = nicht zuständig, gestrichelt = fehlt. Antworten `o` = alle Bereiche (`PLAN.PICK_NAMES`), `a` = Bereiche der Rolle (`PLAN.roleAnswers`); `tools/check.js` prüft das. Ändert sich der Plan, `o`/`a` dieser Fragen neu eintragen. Fragen G95–G98 (Jurypräsident, DAV-Schiedsrichter, Routen-/Boulderschiedsrichter, Event Delegate; LOC bewusst nicht).
 
 ## Fallketten
 

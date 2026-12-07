@@ -1,5 +1,7 @@
 // Lageplan einer Wettkampfstätte (DAV) für Lageplan-Fragen („Wer ist für den markierten Bereich zuständig?“).
-// Fragen verweisen mit "pl": {"z": "<Bereich>"} auf einen Bereich; Zuständigkeiten nach DAV 27.1 (TO, AR, WB).
+// Fragen verweisen mit "pl": {"z": "<Bereich>"} auf einen Bereich („Wer ist zuständig?“) oder mit "pl": {"r": "<Rolle>"}
+// auf eine Rolle („Klicke alle Bereiche an, für die … zuständig ist“; Antworten o = PICK_NAMES, richtig = Bereiche der Rolle).
+// Zuständigkeiten nach DAV 27.1 (TO, AR, WB).
 // Gemeinsam genutzt von app.js (Browser, window.PLAN) und tools/check.js (Node, module.exports).
 (function (root) {
   "use strict";
@@ -13,8 +15,8 @@
   const ROLE_KEYS = Object.keys(ROLES);
   // Kurzbeschreibung je Rolle (Erkunden-Ansicht #lageplan)
   const ROLE_INFO = {
-    rs: { text: "Je einer pro Route bzw. Boulder – bewertet die Versuche dort, sitzt am Schiedsrichtertisch.", ref: "AR §4.4; TO §3.1" },
-    su: { text: "Verantwortet die Prozesse an der Kletterwand und die Wertung, koordiniert Routenschiedsrichter, Sicherungs- und Reinigungspersonal.", ref: "TO §3.1, §3.2" },
+    rs: { text: "Je einer pro Route bzw. Boulder – bewertet die Versuche an dieser Route bzw. diesem Boulder.", ref: "AR §4.4; TO §3.1" },
+    su: { text: "Verantwortet die Prozesse an der Kletterwand und die Wertung (Schiedsrichtertisch), koordiniert Routenschiedsrichter, Sicherungs- und Reinigungspersonal.", ref: "TO §3.1, §3.2" },
     jp: { text: "Übergeordnete Autorität über alles, was den Wettkampf im Wettkampfbereich betrifft – einschließlich Isolations- und Aufwärmbereich, Call Zone und Coaching Zone.", ref: "TO §2.1, §2.2" },
     ed: { text: "Überwacht die organisatorischen Belange: Layout, Registrierung, Anti-Doping, Routenbau, Hauptansprechpartner für Ausrichter und Medien (auch Mixed Zone und Kiss & Cry).", ref: "TO §1.1, §1.3" },
     loc: { text: "Der Ausrichter vor Ort – zuständig für Bereiche außerhalb des Wettkampfgeschehens wie VIP und Gästebetreuung. Was er bereitstellt, prüft der Event Delegate.", ref: "TO §1.1" },
@@ -32,7 +34,7 @@
     { id: "mixed", label: "Mixed Zone", role: "ed", shape: ["ellipse", 172, 640, 80, 42] },
     { id: "kc", label: "Kiss & Cry", sub: "Zone", role: "ed", shape: ["rect", 262, 602, 76, 76], small: true },
     { id: "fop", label: "Mattenbereich / Stage", sub: "Field of Play", role: "su", shape: ["rect", 366, 608, 308, 64] },
-    { id: "judges", label: "Schiedsrichtertisch", sub: "ein Platz je Route", role: "rs", shape: ["rect", 366, 696, 308, 50] },
+    { id: "judges", label: "Schiedsrichtertisch", sub: "ein Platz je Route", role: "su", shape: ["rect", 366, 696, 308, 50] },
     { id: "rb", label: "Routenbau", role: "ed", shape: ["rect", 700, 634, 96, 46], small: true, island: true },
     { id: "coach", label: "Coaches", role: "jp", shape: ["rect", 366, 770, 250, 40] },
     { id: "mod", label: "Moderator", role: "jp", shape: ["rect", 622, 770, 104, 40], small: true },
@@ -58,6 +60,10 @@
   };
   const ALL = ZONES.concat(LANES);
   const byId = (id) => ALL.find((z) => z.id === id);
+  // Rollen-Fragen: anklickbare Bereiche in fester Reihenfolge (Index = Antwortindex), Namen = Antworttexte
+  const nameOf = (z) => (z.label === "+" ? z.sub : z.label);
+  const PICK_NAMES = ALL.map(nameOf);
+  const roleAnswers = (role) => ALL.map((z, i) => (z.role === role ? i : -1)).filter((i) => i >= 0);
 
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   // Griffe: unregelmäßige Formen mit festem Zufall, damit der Plan immer gleich aussieht
@@ -108,11 +114,15 @@
   function svg(opts) {
     opts = opts || {};
     // interactive: Bereiche per Klick/Tastatur wählbar; sel: gewählter Bereich
-    ATTR = opts.interactive ? (z) => ` tabindex="0" role="button" aria-label="${esc(z.label)}"${opts.sel === z.id ? ' aria-pressed="true"' : ""}` : () => "";
+    // pick: Rollen-Frage – Liste gewählter Bereiche (Mehrfachauswahl); grade: {Bereich: "ok"|"bad"|"miss"} nach dem Prüfen
+    const pick = opts.pick || null, grade = opts.grade || null;
+    const pressed = (z) => (pick ? pick.includes(z.id) : opts.sel === z.id);
+    ATTR = opts.interactive ? (z) => ` tabindex="0" role="${pick ? "checkbox" : "button"}" aria-label="${esc(nameOf(z))}"${pick ? ` aria-checked="${pressed(z)}"` : pressed(z) ? ' aria-pressed="true"' : ""}` : () => "";
     if (!HOLDS) HOLDS = holds();
     const ask = opts.ask ? byId(opts.ask) : null;
-    const showRole = opts.solved && ask ? ask.role : null;
-    const cls = (z) => (ask && ask.id === z.id ? " pl-ask" : "") + (showRole && ask.id === z.id ? " pl-" + z.role : "") + (opts.sel === z.id ? " pl-sel" : "");
+    const showRole = opts.solved ? (ask ? ask.role : opts.role || null) : null;
+    const cls = (z) => (ask && ask.id === z.id ? " pl-ask" : "") + (showRole && ask && ask.id === z.id ? " pl-" + z.role : "") + (opts.sel === z.id ? " pl-sel" : "") +
+      (pick && pick.includes(z.id) ? " pl-pick" : "") + (grade && grade[z.id] ? " pl-g-" + grade[z.id] : "");
     let s = `<rect class="pl-floor" x="20" y="20" width="860" height="1140" rx="30"/>`;
     s += `<path class="pl-wall" d="M390 300 L650 300 L680 600 L360 600 Z"/>`;
     s += LANES.map((L, i) => `<g class="pl-z pl-lane pl-r-rs${cls(L)}" data-zone="${L.id}"${ATTR(L)}><path class="pl-s" d="M${L.t0} 304 L${L.t1} 304 L${L.b1} 598 L${L.b0} 598 Z"/>${HOLDS[i]}` +
@@ -122,10 +132,10 @@
     s += ["ed", "jp", "su", "loc"].map((k) => `<path class="pl-area pl-a-${k}${showRole ? (showRole === k ? " on" : " off") : ""}" d="${AREAS[k]}"/>`).join("");
     s += ZONES.filter((z) => z.island).map((z) => zoneSvg(z, cls(z))).join("");
     const label = opts.label || (ask ? "Lageplan, markiert: " + ask.label : "Lageplan der Wettkampfstätte");
-    return `<svg class="plan-svg${ask ? " has-ask" : ""}" viewBox="0 0 900 1230" role="img" aria-label="${esc(label)}">${s}</svg>`;
+    return `<svg class="plan-svg${ask || pick ? " has-ask" : ""}${pick ? " has-pick" : ""}" viewBox="0 0 900 1230" role="img" aria-label="${esc(label)}">${s}</svg>`;
   }
 
-  const PLAN = { ROLES, ROLE_KEYS, ROLE_INFO, ZONES, LANES, AREAS, byId, svg, ids: ALL.map((z) => z.id) };
+  const PLAN = { ROLES, ROLE_KEYS, ROLE_INFO, ZONES, LANES, AREAS, byId, svg, ids: ALL.map((z) => z.id), PICK_NAMES, roleAnswers, nameOf };
   if (typeof module !== "undefined" && module.exports) module.exports = PLAN;
   else root.PLAN = PLAN;
 })(typeof window !== "undefined" ? window : globalThis);

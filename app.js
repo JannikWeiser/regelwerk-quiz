@@ -99,7 +99,7 @@
       kindOffline: "Du bist offline – Video- und Topo-Fragen sind nur mit Internetverbindung verfügbar.",
       kindTopo: "Topo-Fragen", topoTag: "Topo", planTag: "Lageplan", planTitle: "Lageplan – wer ist zuständig?",
       planIntro: "Bereich im Plan anklicken, um die Zuständigkeit zu sehen – oder eine Rolle wählen, um ihren Bereich hervorzuheben. Nach Nationalem Regelwerk Klettern 27.1.",
-      planPick: "Bereich im Plan anklicken.", planPractice: "Lageplan-Fragen üben", topoAria: "Routenfoto mit eingezeichneten Griffen",
+      planPick: "Bereich im Plan anklicken.", planMulti: "Alle zutreffenden Bereiche im Plan anklicken – mehrere möglich.", planMiss: "Fehlt", planBad: "Nicht zuständig", planPractice: "Lageplan-Fragen üben", topoAria: "Routenfoto mit eingezeichneten Griffen",
       topoHint: "Beschrifte die markierten Griffe so, wie sie im Wertungs-Topo stehen: Griffnummer, Doppelgriff z. B. „13/14“, „-“ oder „x“ = kein Wertungsgriff. Tippe auf einen Buchstaben im Bild, um zum Feld zu springen.",
       topoField: (l) => `Wertung für Griff ${l}`, topoRight: "richtig", or: "oder",
       topoFollow: "Folgefehler", topoSum: (b, n) => `${b} von ${n} Griffen falsch.`,
@@ -191,7 +191,7 @@
       kindOffline: "You are offline – video and topo questions are only available online.",
       kindTopo: "Topo questions", topoTag: "Topo", planTag: "Venue plan", planTitle: "Venue plan – who is responsible?",
       planIntro: "Click an area to see who is responsible – or pick a role to highlight its area. Based on the German national rulebook (DAV 27.1), in German.",
-      planPick: "Click an area in the plan.", planPractice: "Practise venue plan questions", topoAria: "Route photo with marked holds",
+      planPick: "Click an area in the plan.", planMulti: "Click all matching areas in the plan – several possible.", planMiss: "Missing", planBad: "Not responsible", planPractice: "Practise venue plan questions", topoAria: "Route photo with marked holds",
       topoHint: "Label the marked holds as they appear on the scoring topo: hold number, dual hold e.g. “13/14”, “-” or “x” = not a scoring hold. Tap a letter in the image to jump to its field.",
       topoField: (l) => `Score for hold ${l}`, topoRight: "correct", or: "or",
       topoFollow: "follow-on error", topoSum: (b, n) => `${b} of ${n} holds wrong.`,
@@ -465,7 +465,7 @@
     }
   }
 
-  const isMulti = (q) => (q.m !== undefined ? !!q.m : !!q.a && q.a.length > 1);
+  const isMulti = (q) => (q.pl && q.pl.r ? true : q.m !== undefined ? !!q.m : !!q.a && q.a.length > 1);
   const isExamMode = (m) => m === "exam" || m === "official";
 
   // ---------- Videos (nur online; werden nicht offline gespeichert) ----------
@@ -899,6 +899,8 @@
       body = `${topoFigure(q, item.tin, shown ? "solved" : "ask")}
         <p class="multi-hint">${t.topoHint}</p>
         <div class="tins">${fields}</div>${shown ? topoSummary(gr) : ""}`;
+    } else if (isPick(q)) {
+      body = `<p class="multi-hint">${t.planMulti}</p>${shown ? pickSummary(q, item.sel) : ""}`;
     } else {
       const opts = item.order.map((oi, pos) => {
         const selected = item.sel.includes(oi);
@@ -966,14 +968,14 @@
           ${official ? "" : `<span class="tag" title="${!q.stufe && dataLevels[q.id] ? t.lvlData(dataLevels[q.id][1]) : t.lvlWhy(q, points(q), t.cats[q.cat])}">${lvlDots(q.lvl)} ${t.levels[q.lvl]}</span>`}
         </div>
         ${q.v ? '<div id="vslot"></div>' : ""}
-        ${planFigure(q, item.checked && !exam)}
+        ${planFigure(q, item.checked && !exam, item.sel, !(item.checked && !exam))}
         ${q.fk && q.fs > 1 ? `<p class="chain-note">↳ ${t.chainNext}</p>` : ""}
         <h2 class="question" id="qtext" lang="${ql}">${esc(q.q)}</h2>
         ${body}
         ${feedback}
         <div class="actions">${actions}</div>
         ${dots}
-        ${q.t ? "" : `<div class="kbd-hint">${t.keys(q.o.length, exam)}</div>`}
+        ${q.t || isPick(q) ? "" : `<div class="kbd-hint">${t.keys(q.o.length, exam)}</div>`}
       </article>
     `;
 
@@ -984,6 +986,12 @@
       slot.replaceWith(fig);
     } else releaseVideo();
     wireTopo(app);
+    const pfig = app.querySelector(".qplan.pick");
+    if (pfig) {
+      const hit = (ev) => { const g = ev.target.closest("[data-zone]"); if (g) toggle(PLAN.ids.indexOf(g.dataset.zone)); };
+      pfig.addEventListener("click", hit);
+      pfig.addEventListener("keydown", (ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); ev.stopPropagation(); hit(ev); } });
+    }
     app.querySelectorAll(".opt").forEach((b) => b.addEventListener("click", () => toggle(Number(b.dataset.oi))));
     app.querySelectorAll(".tins input").forEach((inp) => {
       inp.addEventListener("input", () => {
@@ -1038,7 +1046,7 @@
     }
     if (s.mode === "official") saveOfficial();
     renderQuestion();
-    const btn = app.querySelector(`.opt[data-oi="${oi}"]`);
+    const btn = isPick(q) ? app.querySelector(`.qplan [data-zone="${PLAN.ids[oi]}"]`) : app.querySelector(`.opt[data-oi="${oi}"]`);
     if (btn) btn.focus({ preventScroll: true });
   }
 
@@ -1149,17 +1157,37 @@
     focusMain();
   }
 
-  // Lageplan-Frage: Plan mit markiertem Bereich; nach dem Prüfen zusätzlich die Linie der zuständigen Rolle
-  function planFigure(q, solved) {
-    if (!q.pl || !window.PLAN || !PLAN.byId(q.pl.z)) return "";
+  // Lageplan-Frage: Plan mit markiertem Bereich; nach dem Prüfen zusätzlich die Linie der zuständigen Rolle.
+  // Rollen-Frage (pl.r): Bereiche anklicken (sel = Indizes in PLAN.ids); nach dem Prüfen richtig/falsch/fehlend markiert.
+  const isPick = (q) => !!(q && q.pl && q.pl.r && window.PLAN && PLAN.ROLES[q.pl.r]);
+  function pickGrade(q, sel) {
+    const g = {};
+    if (!q.a) return g; // Prüfung mit Code: keine Lösung im Browser
+    PLAN.ids.forEach((id, i) => { const c = q.a.includes(i), y = sel.includes(i); if (c || y) g[id] = c && y ? "ok" : y ? "bad" : "miss"; });
+    return g;
+  }
+  function pickSummary(q, sel) {
+    const g = pickGrade(q, sel), row = (k, label) => {
+      const n = PLAN.ids.filter((id) => g[id] === k).map((id) => esc(PLAN.nameOf(PLAN.byId(id))));
+      return n.length ? `<li class="${k}"><b>${label}:</b> ${n.join(", ")}</li>` : "";
+    };
+    return `<ul class="pick-sum">${row("ok", "✓")}${row("miss", t.planMiss)}${row("bad", t.planBad)}</ul>`;
+  }
+  function planFigure(q, solved, sel, active) {
+    if (!q.pl || !window.PLAN) return "";
+    if (isPick(q)) {
+      const s = sel || [], pick = s.map((i) => PLAN.ids[i]);
+      return `<figure class="qplan pick">${PLAN.svg({ interactive: !!active, pick, grade: solved ? pickGrade(q, s) : null, solved, role: q.pl.r, label: q.q })}</figure>`;
+    }
+    if (!PLAN.byId(q.pl.z)) return "";
     return `<figure class="qplan">${PLAN.svg({ ask: q.pl.z, solved })}</figure>`;
   }
 
   // ---------- Lageplan erkunden (#lageplan) ----------
   // Zu einem Bereich die Lageplan-Frage (Erklärung, Regelverweis); Routen ohne eigene Frage nutzen die Routen-Frage
-  const planIds = () => QUESTIONS.filter((q) => q.pl && window.PLAN && PLAN.byId(q.pl.z)).map((q) => q.id);
+  const planIds = () => QUESTIONS.filter((q) => q.pl && window.PLAN && (PLAN.byId(q.pl.z) || isPick(q))).map((q) => q.id);
   function planQ(z) {
-    const qs = QUESTIONS.filter((q) => q.pl);
+    const qs = QUESTIONS.filter((q) => q.pl && q.pl.z);
     return qs.find((q) => q.pl.z === z.id) || (z.role === "rs" ? qs.find((q) => PLAN.byId(q.pl.z)?.role === "rs" && /^r\d$/.test(q.pl.z)) : null);
   }
   function renderPlan(sel, focus) {
@@ -1210,13 +1238,15 @@
         const right = gr[k] === "ok";
         return `<li class="${right ? "c" : ""}">${LETTERS[k]}: ${right ? "✓ " : gr[k] === "follow" ? "↪ " : ""}<b>${esc(x.l.split("|").join(` ${t.or} `))}</b>${!right ? ` <span class='muted small'>(${t.yourChoice}: ${esc(g[k] || "–")}${gr[k] === "follow" ? ` – ${t.topoFollow}` : ""})</span>` : ""}</li>`;
       }).join("")}</ul>`;
+    } else if (isPick(q)) {
+      ans = pickSummary(q, g);
     } else {
       ans = `<ul class="ans">${q.o.map((txt, i) => {
         const c = q.a.includes(i), y = g.includes(i);
         return `<li class="${c ? "c" : ""} ${y ? "y" : ""}">${c ? "✓ " : ""}<span lang="${ql}">${esc(txt)}</span>${y ? ` <span class='muted small'>(${t.yourChoice})</span>` : ""}</li>`;
       }).join("")}</ul>`;
     }
-    ans = planFigure(q, true) + ans;
+    ans = planFigure(q, true, g) + ans;
     const none = !g.some((x) => x !== null && x !== undefined && String(x).trim() !== "");
     return `
         <details>
@@ -1495,7 +1525,7 @@
     if (ev.metaKey || ev.ctrlKey || ev.altKey) return;
     const item = session.items[session.idx];
     const exam = isExamMode(session.mode);
-    if (/^[1-9]$/.test(ev.key)) {
+    if (/^[1-9]$/.test(ev.key) && !isPick(qOf(item.id))) {
       const pos = Number(ev.key) - 1;
       if (pos < item.order.length) { ev.preventDefault(); toggle(item.order[pos]); }
     } else if (ev.key === "Enter") {
