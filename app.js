@@ -97,7 +97,7 @@
       kinds: "Fragenart", kindText: "Textfragen", kindVideo: "Videofragen",
       kindHint: "Mehrere gewählt = gemischt. Video- und Topo-Fragen brauchen eine Internetverbindung.",
       kindOffline: "Du bist offline – Video- und Topo-Fragen sind nur mit Internetverbindung verfügbar.",
-      kindTopo: "Topo-Fragen", topoTag: "Topo", topoAria: "Routenfoto mit eingezeichneten Griffen",
+      kindTopo: "Topo-Fragen", topoTag: "Topo", planTag: "Lageplan", topoAria: "Routenfoto mit eingezeichneten Griffen",
       topoHint: "Beschrifte die markierten Griffe so, wie sie im Wertungs-Topo stehen: Griffnummer, Doppelgriff z. B. „13/14“, „-“ oder „x“ = kein Wertungsgriff. Tippe auf einen Buchstaben im Bild, um zum Feld zu springen.",
       topoField: (l) => `Wertung für Griff ${l}`, topoRight: "richtig", or: "oder",
       topoFollow: "Folgefehler", topoSum: (b, n) => `${b} von ${n} Griffen falsch.`,
@@ -187,7 +187,7 @@
       kinds: "Question type", kindText: "Text questions", kindVideo: "Video questions",
       kindHint: "Several selected = mixed. Video and topo questions need an internet connection.",
       kindOffline: "You are offline – video and topo questions are only available online.",
-      kindTopo: "Topo questions", topoTag: "Topo", topoAria: "Route photo with marked holds",
+      kindTopo: "Topo questions", topoTag: "Topo", planTag: "Venue plan", topoAria: "Route photo with marked holds",
       topoHint: "Label the marked holds as they appear on the scoring topo: hold number, dual hold e.g. “13/14”, “-” or “x” = not a scoring hold. Tap a letter in the image to jump to its field.",
       topoField: (l) => `Score for hold ${l}`, topoRight: "correct", or: "or",
       topoFollow: "follow-on error", topoSum: (b, n) => `${b} of ${n} holds wrong.`,
@@ -429,7 +429,7 @@
   function buildItems(ids) {
     return ids.map((id) => {
       const q = qOf(id);
-      const order = q.t ? [] : q.v ? q.o.map((_, i) => i) : shuffle(q.o.map((_, i) => i)); // Videofragen: feste Reihenfolge (ja/nein)
+      const order = q.t ? [] : q.v || q.pl ? q.o.map((_, i) => i) : shuffle(q.o.map((_, i) => i)); // Video-/Lageplanfragen: feste Reihenfolge
       return { id, order, sel: [], tin: [], checked: false, correct: null };
     });
   }
@@ -958,9 +958,11 @@
           ${q.fk ? `<span class="tag case">${t.chain(q.fs, CHAINS[q.fk].length)}</span>` : q.c ? `<span class="tag case">${t.caseStudy}</span>` : ""}
           ${q.v ? `<span class="tag video">▶ ${t.videoTag}</span>` : ""}
           ${q.t ? `<span class="tag video">⌖ ${t.topoTag}</span>` : ""}
+          ${q.pl ? `<span class="tag video">▦ ${t.planTag}</span>` : ""}
           ${official ? "" : `<span class="tag" title="${!q.stufe && dataLevels[q.id] ? t.lvlData(dataLevels[q.id][1]) : t.lvlWhy(q, points(q), t.cats[q.cat])}">${lvlDots(q.lvl)} ${t.levels[q.lvl]}</span>`}
         </div>
         ${q.v ? '<div id="vslot"></div>' : ""}
+        ${planFigure(q, item.checked && !exam)}
         ${q.fk && q.fs > 1 ? `<p class="chain-note">↳ ${t.chainNext}</p>` : ""}
         <h2 class="question" id="qtext" lang="${ql}">${esc(q.q)}</h2>
         ${body}
@@ -1143,6 +1145,12 @@
     focusMain();
   }
 
+  // Lageplan-Frage: Plan mit markiertem Bereich; nach dem Prüfen zusätzlich die Linie der zuständigen Rolle
+  function planFigure(q, solved) {
+    if (!q.pl || !window.PLAN || !PLAN.byId(q.pl.z)) return "";
+    return `<figure class="qplan">${PLAN.svg({ ask: q.pl.z, solved })}</figure>`;
+  }
+
   // Aufklappbarer Eintrag in Auswertungen: Antworten bzw. Topo mit Lösung, Erklärung, Regelverweis
   function reviewItem(q, given, ok) {
     const ql = langOf(q);
@@ -1161,6 +1169,7 @@
         return `<li class="${c ? "c" : ""} ${y ? "y" : ""}">${c ? "✓ " : ""}<span lang="${ql}">${esc(txt)}</span>${y ? ` <span class='muted small'>(${t.yourChoice})</span>` : ""}</li>`;
       }).join("")}</ul>`;
     }
+    ans = planFigure(q, true) + ans;
     const none = !g.some((x) => x !== null && x !== undefined && String(x).trim() !== "");
     return `
         <details>

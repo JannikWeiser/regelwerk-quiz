@@ -4,6 +4,7 @@
 const fs = require("fs");
 const path = require("path");
 const { FILES, loadAll } = require("./questions");
+const PLAN = require("../plan.js");
 const root = path.join(__dirname, "..");
 
 let Q;
@@ -60,6 +61,15 @@ for (const q of Q) {
     if (q.t !== undefined) fail(q.id, "Topo-Fragen können nicht regelwerksübergreifend sein");
     if (!tr.q || !tr.e || !tr.r || !Array.isArray(tr.o) || !Array.isArray(q.o) || tr.o.length !== q.o.length || tr.o.some((x) => typeof x !== "string" || !x.trim()))
       fail(q.id, "tr (Übersetzung q/o/e/r, gleiche Antwortzahl) ungültig");
+  }
+  if (q.pl !== undefined) {
+    // Lageplan-Frage: Bereich im Plan (plan.js), Antworten = Rollen in fester Reihenfolge, richtig = zuständige Rolle des Bereichs
+    const z = q.pl && PLAN.byId(q.pl.z);
+    const roles = PLAN.ROLE_KEYS.map((k) => PLAN.ROLES[k]);
+    if (!z) fail(q.id, "pl.z (Bereich im Lageplan) unbekannt");
+    else if (JSON.stringify(q.o) !== JSON.stringify(roles) || q.a.length !== 1 || q.a[0] !== PLAN.ROLE_KEYS.indexOf(z.role))
+      fail(q.id, `Lageplan: Antworten müssen die Rollen aus plan.js sein, richtig „${PLAN.ROLES[z.role]}“`);
+    if (q.t !== undefined || q.v !== undefined) fail(q.id, "Lageplan-Frage ohne Topo/Video");
   }
   if (q.fk !== undefined || q.fs !== undefined) {
     // Fallkette: Ketten-ID wie „LK1“, Schritt 1…n

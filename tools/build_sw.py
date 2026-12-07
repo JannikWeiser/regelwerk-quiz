@@ -7,7 +7,7 @@ einfach erneut ausführen:  python3 tools/build_sw.py
 import hashlib, json, pathlib, sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-PATTERNS = ["index.html", "viewer.html", "impressum.html", "datenschutz.html", "styles.css", "app.js",
+PATTERNS = ["index.html", "viewer.html", "impressum.html", "datenschutz.html", "styles.css", "app.js", "plan.js",
             "manifest.webmanifest", "data/questions.js", "data/links.js", "regelwerke/*.pdf", "vendor/pdfjs/*.js", "icons/*"]
 
 files = sorted({p.relative_to(ROOT).as_posix() for pat in PATTERNS for p in ROOT.glob(pat) if p.is_file()})

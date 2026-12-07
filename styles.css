@@ -411,3 +411,36 @@ body.modal-open { overflow: hidden; }
 .qvideo video::-webkit-media-controls-mute-button,
 .qvideo video::-webkit-media-controls-volume-slider,
 .qvideo video::-webkit-media-controls-volume-control-container { display: none !important; }
+
+/* Lageplan-Fragen (plan.js) */
+.qplan { margin: 4px 0 12px; }
+.plan-svg { display: block; width: 100%; max-height: 62vh; height: auto; background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+  --pl-rs: #ea8a1a; --pl-su: #dc2626; --pl-jp: #6d28d9; --pl-ed: #2563eb; --pl-loc: #64748b; --pl-hold: #3f4b47; --pl-floor: #f1f4f1; --pl-line: #9aa8a2; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .plan-svg { --pl-rs: #fb9a3c; --pl-su: #f87171; --pl-jp: #a78bfa; --pl-ed: #60a5fa; --pl-loc: #94a3b8; --pl-hold: #c9d3cf; --pl-floor: #141a17; --pl-line: #4b5a54; } }
+:root[data-theme="dark"] .plan-svg { --pl-rs: #fb9a3c; --pl-su: #f87171; --pl-jp: #a78bfa; --pl-ed: #60a5fa; --pl-loc: #94a3b8; --pl-hold: #c9d3cf; --pl-floor: #141a17; --pl-line: #4b5a54; }
+.details .plan-svg, details .plan-svg { max-height: 46vh; }
+.plan-svg .pl-floor { fill: var(--pl-floor); }
+.plan-svg .pl-wall { fill: var(--surface-2); stroke: var(--pl-line); stroke-width: 1.5; }
+.plan-svg .pl-s { fill: var(--surface); stroke: var(--pl-line); stroke-width: 1.5; }
+.plan-svg text { fill: var(--text); font-size: 15px; font-weight: 600; text-anchor: middle; dominant-baseline: middle; }
+.plan-svg .pl-small { font-size: 12px; font-weight: 500; fill: var(--muted); }
+.plan-svg .pl-lane .pl-s { fill: color-mix(in srgb, var(--pl-rs) 7%, transparent); stroke: var(--pl-rs); stroke-width: 1.8; }
+.plan-svg .pl-hold { fill: var(--pl-hold); }
+.plan-svg .pl-qd { stroke: var(--muted); stroke-width: 1.6; fill: none; }
+.plan-svg .pl-anchor { fill: none; stroke: var(--muted); stroke-width: 2; }
+.plan-svg .pl-tag { fill: var(--surface); stroke: var(--pl-rs); stroke-width: 1.5; }
+.plan-svg .pl-wire { stroke: var(--pl-rs); stroke-width: 1.6; stroke-dasharray: 3 4; fill: none; opacity: .8; }
+.plan-svg .pl-seat { fill: var(--pl-rs); }
+.plan-svg .pl-halo { fill: none; stroke: var(--pl-floor); stroke-width: 16; }
+.plan-svg .pl-isl { fill: none; stroke: var(--pl-ed); stroke-width: 2.5; stroke-dasharray: 6 4; }
+.plan-svg .pl-area { fill: none; stroke-width: 3.5; stroke-linejoin: round; transition: opacity .2s; }
+.plan-svg .pl-a-ed { stroke: var(--pl-ed); } .plan-svg .pl-a-jp { stroke: var(--pl-jp); } .plan-svg .pl-a-su { stroke: var(--pl-su); }
+.plan-svg .pl-a-loc { stroke: var(--pl-loc); stroke-dasharray: 10 6; }
+/* Frage: Rollenlinien erst nach dem Prüfen zeigen, markierten Bereich hervorheben */
+.plan-svg.has-ask .pl-area { opacity: 0; }
+.plan-svg .pl-area.on { opacity: 1; stroke-width: 6; }
+.plan-svg .pl-ask .pl-s { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 4; stroke-dasharray: 8 5; }
+.plan-svg .pl-ask.pl-rs .pl-s { stroke: var(--pl-rs); } .plan-svg .pl-ask.pl-su .pl-s { stroke: var(--pl-su); }
+.plan-svg .pl-ask.pl-jp .pl-s { stroke: var(--pl-jp); } .plan-svg .pl-ask.pl-ed .pl-s { stroke: var(--pl-ed); } .plan-svg .pl-ask.pl-loc .pl-s { stroke: var(--pl-loc); }
+@media (prefers-reduced-motion: no-preference) { .plan-svg .pl-ask:not([class*="pl-rs"]):not([class*="pl-su"]):not([class*="pl-jp"]):not([class*="pl-ed"]):not([class*="pl-loc"]) .pl-s { animation: pl-pulse 1.2s ease-in-out infinite; } }
+@keyframes pl-pulse { 50% { stroke-opacity: .35; } }

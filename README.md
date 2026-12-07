@@ -55,6 +55,11 @@ Damit das nie vergessen wird:
 - Anlegen im Admin: „Videofragen anlegen“ → Video wählen, Ausschnitt setzen, Wertung als Ja/Nein-Flags wählen (z. B. Top/kein Top, Zone/keine Zone, Plus/kein Plus, Versuch ja/nein, Out of Bounds ja/nein, Fehlstart, Sturz). Top, Zone und Plus sind regelwerksübergreifend (`all` + Übersetzung `tr`) und erscheinen in jedem gewählten Regelwerk. Videos nur als MP4 (H.264); andere Formate (MOV, WebM, HEVC) wandelt der Admin beim Hochladen im Browser um. Je Flag entsteht eine Frage mit richtiger Antwort, Erklärung und Regelverweis – alle in einem Commit.
 - Das Video bleibt beim Antworten erhalten (läuft weiter), „Szene erneut abspielen“ springt zum Start des Ausschnitts.
 
+## Lageplan-Fragen
+
+- Eigener, schematischer Lageplan einer Wettkampfstätte (`plan.js`): Isolation, Call Zone, Wand mit 4 Routen, Schiedsrichtertisch, Coaches, Media, Publikum usw. sowie die Zuständigkeitslinien von Routen-/Boulderschiedsrichtern, DAV-Schiedsrichter, Jurypräsident, Event Delegate und Local Organiser.
+- Frage: ein Bereich ist markiert, man wählt die zuständige Rolle. Nach dem Prüfen erscheint die Linie der zuständigen Rolle im Plan. Fragen G72–G94 (DAV, Allgemein, je Bereich eine).
+
 ## Fallketten
 
 - Mehrere Fragen zu einem fortlaufenden Fall: Felder `"fk": "LK1"` (Ketten-ID: Präfix + `K` + Nummer) und `"fs": 1` (Schritt). Sie werden immer zusammen und in Reihenfolge gestellt (auch in Prüfung und Wiederholung), mit Hinweis „Fallkette · Schritt 2/4“. `tools/check.js` prüft: mind. 2 Schritte, lückenlos 1…n, gleiches Regelwerk und gleicher Bereich.
