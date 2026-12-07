@@ -97,7 +97,7 @@
       kinds: "Fragenart", kindText: "Textfragen", kindVideo: "Videofragen", kindPlan: "Lageplan-Fragen",
       kindHint: "Mehrere gewählt = gemischt. Video- und Topo-Fragen brauchen eine Internetverbindung.",
       kindOffline: "Du bist offline – Video- und Topo-Fragen sind nur mit Internetverbindung verfügbar.",
-      kindTopo: "Topo-Fragen", topoTag: "Topo", planTag: "Lageplan", planMulti: "Alle zutreffenden Bereiche im Plan anklicken – mehrere möglich.", planMiss: "Fehlt", planBad: "Nicht zuständig", topoAria: "Routenfoto mit eingezeichneten Griffen",
+      kindTopo: "Topo-Fragen", topoTag: "Topo", planTag: "Lageplan", planMulti: "Alle zutreffenden Bereiche im Plan anklicken – mehrere möglich.", planRoles: "Eine oder mehrere Rollen zuständig – wähle alle zutreffenden.", planMiss: "Fehlt", planBad: "Nicht zuständig", topoAria: "Routenfoto mit eingezeichneten Griffen",
       topoHint: "Beschrifte die markierten Griffe so, wie sie im Wertungs-Topo stehen: Griffnummer, Doppelgriff z. B. „13/14“, „-“ oder „x“ = kein Wertungsgriff. Tippe auf einen Buchstaben im Bild, um zum Feld zu springen.",
       topoField: (l) => `Wertung für Griff ${l}`, topoRight: "richtig", or: "oder",
       topoFollow: "Folgefehler", topoSum: (b, n) => `${b} von ${n} Griffen falsch.`,
@@ -187,7 +187,7 @@
       kinds: "Question type", kindText: "Text questions", kindVideo: "Video questions", kindPlan: "Venue plan questions",
       kindHint: "Several selected = mixed. Video and topo questions need an internet connection.",
       kindOffline: "You are offline – video and topo questions are only available online.",
-      kindTopo: "Topo questions", topoTag: "Topo", planTag: "Venue plan", planMulti: "Click all matching areas in the plan – several possible.", planMiss: "Missing", planBad: "Not responsible", topoAria: "Route photo with marked holds",
+      kindTopo: "Topo questions", topoTag: "Topo", planTag: "Venue plan", planMulti: "Click all matching areas in the plan – several possible.", planRoles: "One or more roles responsible – select all that apply.", planMiss: "Missing", planBad: "Not responsible", topoAria: "Route photo with marked holds",
       topoHint: "Label the marked holds as they appear on the scoring topo: hold number, dual hold e.g. “13/14”, “-” or “x” = not a scoring hold. Tap a letter in the image to jump to its field.",
       topoField: (l) => `Score for hold ${l}`, topoRight: "correct", or: "or",
       topoFollow: "follow-on error", topoSum: (b, n) => `${b} of ${n} holds wrong.`,
@@ -461,7 +461,7 @@
     }
   }
 
-  const isMulti = (q) => (q.pl && q.pl.r ? true : q.m !== undefined ? !!q.m : !!q.a && q.a.length > 1);
+  const isMulti = (q) => (q.pl ? true : q.m !== undefined ? !!q.m : !!q.a && q.a.length > 1);
   const isExamMode = (m) => m === "exam" || m === "official";
 
   // ---------- Videos (nur online; werden nicht offline gespeichert) ----------
@@ -916,7 +916,7 @@
             <span class="key" aria-hidden="true">${pos + 1}</span>
           </button>`;
       }).join("");
-      body = `${multi ? `<div class="multi-hint">${t.multi}</div>` : ""}
+      body = `${multi ? `<div class="multi-hint">${q.pl ? t.planRoles : t.multi}</div>` : ""}
         <div class="options" role="${multi ? "group" : "radiogroup"}" aria-labelledby="qtext">${opts}</div>`;
     }
 

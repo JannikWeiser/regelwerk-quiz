@@ -72,8 +72,8 @@ for (const q of Q) {
       else if (JSON.stringify(q.o) !== JSON.stringify(PLAN.PICK_NAMES) || JSON.stringify(q.a) !== JSON.stringify(PLAN.roleAnswers(q.pl.r)))
         fail(q.id, "Lageplan-Rollenfrage: o/a passen nicht zu plan.js (Bereiche neu eintragen: o = PLAN.PICK_NAMES, a = PLAN.roleAnswers)");
     } else if (!z) fail(q.id, "pl.z (Bereich im Lageplan) unbekannt");
-    else if (JSON.stringify(q.o) !== JSON.stringify(roles) || q.a.length !== 1 || q.a[0] !== PLAN.ROLE_KEYS.indexOf(z.role))
-      fail(q.id, `Lageplan: Antworten müssen die Rollen aus plan.js sein, richtig „${PLAN.ROLES[z.role]}“`);
+    else if (JSON.stringify(q.o) !== JSON.stringify(roles) || JSON.stringify(q.a) !== JSON.stringify(PLAN.zoneAnswers(z.id)))
+      fail(q.id, `Lageplan: Antworten müssen die Rollen aus plan.js sein, richtig „${PLAN.rolesOf(z).map((k) => PLAN.ROLES[k]).join("“ + „")}“`);
     if (q.t !== undefined || q.v !== undefined) fail(q.id, "Lageplan-Frage ohne Topo/Video");
   }
   if (q.fk !== undefined || q.fs !== undefined) {

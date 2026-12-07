@@ -15,13 +15,14 @@
   const ROLE_KEYS = Object.keys(ROLES);
   // Kurzbeschreibung je Rolle (Erkunden-Ansicht #lageplan)
   const ROLE_INFO = {
-    rs: { text: "Je einer pro Route bzw. Boulder – bewertet die Versuche an dieser Route bzw. diesem Boulder.", ref: "AR §4.4; TO §3.1" },
-    su: { text: "Verantwortet die Prozesse an der Kletterwand und die Wertung (Schiedsrichtertisch), koordiniert Routenschiedsrichter, Sicherungs- und Reinigungspersonal.", ref: "TO §3.1, §3.2" },
+    rs: { text: "Je einer pro Route bzw. Boulder – bewertet die Versuche an dieser Route bzw. diesem Boulder (Route und Mattenbereich, gemeinsam mit dem DAV-Schiedsrichter).", ref: "AR §4.4; TO §3.1" },
+    su: { text: "Verantwortet die Prozesse an der Kletterwand (Routen und Mattenbereich, gemeinsam mit den Routen-/Boulderschiedsrichtern) und die Wertung (Schiedsrichtertisch), koordiniert Routenschiedsrichter, Sicherungs- und Reinigungspersonal.", ref: "TO §3.1, §3.2" },
     jp: { text: "Übergeordnete Autorität über alles, was den Wettkampf im Wettkampfbereich betrifft – einschließlich Isolations- und Aufwärmbereich, Call Zone und Coaching Zone.", ref: "TO §2.1, §2.2" },
     ed: { text: "Überwacht die organisatorischen Belange: Layout, Registrierung, Anti-Doping, Routenbau, Hauptansprechpartner für Ausrichter und Medien (auch Mixed Zone und Kiss & Cry).", ref: "TO §1.1, §1.3" },
     loc: { text: "Der Ausrichter vor Ort – zuständig für Bereiche außerhalb des Wettkampfgeschehens wie VIP und Gästebetreuung. Was er bereitstellt, prüft der Event Delegate.", ref: "TO §1.1" },
   };
   // Bereiche: Form [rect x y w h | circle cx cy r | ellipse cx cy rx ry | path d], Beschriftung, zuständige Rolle
+  // (role = Hauptrolle für Farbe/Linie; also = weitere zuständige Rollen, z. B. Matte/Routen: DAV-SR und Routen-SR)
   const ZONES = [
     { id: "reg", label: "Registration", role: "ed", shape: ["rect", 40, 40, 230, 80] },
     { id: "iso", label: "Isolationszone", sub: "mit Aufwärmwand", role: "jp", shape: ["rect", 440, 40, 380, 190] },
@@ -33,7 +34,7 @@
     { id: "off", label: "Officials Office", role: "jp", shape: ["rect", 236, 420, 56, 110], vert: true },
     { id: "mixed", label: "Mixed Zone", role: "ed", shape: ["ellipse", 172, 640, 80, 42] },
     { id: "kc", label: "Kiss & Cry", sub: "Zone", role: "ed", shape: ["rect", 262, 602, 76, 76], small: true },
-    { id: "fop", label: "Mattenbereich / Stage", sub: "Field of Play", role: "su", shape: ["rect", 366, 608, 308, 64] },
+    { id: "fop", label: "Mattenbereich / Stage", sub: "Field of Play", role: "su", also: ["rs"], shape: ["rect", 366, 608, 308, 64] },
     { id: "judges", label: "Schiedsrichtertisch", sub: "ein Platz je Route", role: "su", shape: ["rect", 366, 696, 308, 50] },
     { id: "rb", label: "Routenbau", role: "ed", shape: ["rect", 700, 634, 96, 46], small: true, island: true },
     { id: "coach", label: "Coaches", role: "jp", shape: ["rect", 366, 770, 250, 40] },
@@ -49,7 +50,7 @@
   // Routen 1–4 an der Wand (je ein Routenschiedsrichter)
   const LANES = [0, 1, 2, 3].map((i) => {
     const b0 = 366 + i * 78, t0 = 394 + i * 63;
-    return { id: "r" + (i + 1), label: "Route " + (i + 1), role: "rs", b0, b1: b0 + 72, t0, t1: t0 + 58, cx: b0 + 36 };
+    return { id: "r" + (i + 1), label: "Route " + (i + 1), role: "rs", also: ["su"], b0, b1: b0 + 72, t0, t1: t0 + 58, cx: b0 + 36 };
   });
   // Zuständigkeitsbereiche als Linien (wie in der Skizze)
   const AREAS = {
@@ -63,7 +64,11 @@
   // Rollen-Fragen: anklickbare Bereiche in fester Reihenfolge (Index = Antwortindex), Namen = Antworttexte
   const nameOf = (z) => (z.label === "+" ? z.sub : z.label);
   const PICK_NAMES = ALL.map(nameOf);
-  const roleAnswers = (role) => ALL.map((z, i) => (z.role === role ? i : -1)).filter((i) => i >= 0);
+  // Alle zuständigen Rollen eines Bereichs (Hauptrolle zuerst)
+  const rolesOf = (z) => [z.role].concat(z.also || []);
+  // Bereichs-Frage pl.z: richtige Antworten = Indizes der Rollen in ROLE_KEYS (aufsteigend)
+  const zoneAnswers = (id) => { const z = byId(id); return z ? ROLE_KEYS.map((k, i) => (rolesOf(z).includes(k) ? i : -1)).filter((i) => i >= 0) : []; };
+  const roleAnswers = (role) => ALL.map((z, i) => (rolesOf(z).includes(role) ? i : -1)).filter((i) => i >= 0);
 
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   // Griffe: unregelmäßige Formen mit festem Zufall, damit der Plan immer gleich aussieht
@@ -107,7 +112,7 @@
     s += `<text x="${cx}" y="${ty}" style="font-size:${fs}px"${z.vert ? ` transform="rotate(-90 ${cx} ${cy})"` : ""}>${esc(z.label)}</text>`;
     if (z.sub) s += `<text class="pl-small" x="${cx}" y="${cy + (z.big ? 26 : 11)}">${esc(z.sub)}</text>`;
     if (z.island) { const [, x, y, w, h] = z.shape; s += `<rect class="pl-isl" x="${x - 5}" y="${y - 5}" width="${w + 10}" height="${h + 10}" rx="13"/>`; }
-    return `<g class="pl-z pl-r-${z.role}${cls}" data-zone="${z.id}"${ATTR(z)}>${s}</g>`;
+    return `<g class="pl-z ${rolesOf(z).map((k) => "pl-r-" + k).join(" ")}${cls}" data-zone="${z.id}"${ATTR(z)}>${s}</g>`;
   }
   // opts: { ask: Bereich, der markiert wird; solved: true → Linie der zuständigen Rolle zeigen; label: Text für Screenreader }
   let ATTR = () => "";
@@ -120,22 +125,22 @@
     ATTR = opts.interactive ? (z) => ` tabindex="0" role="${pick ? "checkbox" : "button"}" aria-label="${esc(nameOf(z))}"${pick ? ` aria-checked="${pressed(z)}"` : pressed(z) ? ' aria-pressed="true"' : ""}` : () => "";
     if (!HOLDS) HOLDS = holds();
     const ask = opts.ask ? byId(opts.ask) : null;
-    const showRole = opts.solved ? (ask ? ask.role : opts.role || null) : null;
+    const showRole = opts.solved ? (ask ? rolesOf(ask) : opts.role ? [opts.role] : null) : null;
     const cls = (z) => (ask && ask.id === z.id ? " pl-ask" : "") + (showRole && ask && ask.id === z.id ? " pl-" + z.role : "") + (opts.sel === z.id ? " pl-sel" : "") +
       (pick && pick.includes(z.id) ? " pl-pick" : "") + (grade && grade[z.id] ? " pl-g-" + grade[z.id] : "");
     let s = `<rect class="pl-floor" x="20" y="20" width="860" height="1140" rx="30"/>`;
     s += `<path class="pl-wall" d="M390 300 L650 300 L680 600 L360 600 Z"/>`;
-    s += LANES.map((L, i) => `<g class="pl-z pl-lane pl-r-rs${cls(L)}" data-zone="${L.id}"${ATTR(L)}><path class="pl-s" d="M${L.t0} 304 L${L.t1} 304 L${L.b1} 598 L${L.b0} 598 Z"/>${HOLDS[i]}` +
+    s += LANES.map((L, i) => `<g class="pl-z pl-lane ${rolesOf(L).map((k) => "pl-r-" + k).join(" ")}${cls(L)}" data-zone="${L.id}"${ATTR(L)}><path class="pl-s" d="M${L.t0} 304 L${L.t1} 304 L${L.b1} 598 L${L.b0} 598 Z"/>${HOLDS[i]}` +
       `<circle class="pl-tag" cx="${L.cx}" cy="588" r="9"/><text x="${L.cx}" y="589" style="font-size:12px">${i + 1}</text></g>`).join("");
     s += ZONES.filter((z) => !z.island).map((z) => zoneSvg(z, cls(z))).join("");
     s += LANES.map((L) => `<path class="pl-wire" d="M${L.cx} 598 L${L.cx} 692"/><circle class="pl-seat" cx="${L.cx}" cy="696" r="5"/>`).join("");
-    s += ["ed", "jp", "su", "loc"].map((k) => `<path class="pl-area pl-a-${k}${showRole ? (showRole === k ? " on" : " off") : ""}" d="${AREAS[k]}"/>`).join("");
+    s += ["ed", "jp", "su", "loc"].map((k) => `<path class="pl-area pl-a-${k}${showRole ? (showRole.includes(k) ? " on" : " off") : ""}" d="${AREAS[k]}"/>`).join("");
     s += ZONES.filter((z) => z.island).map((z) => zoneSvg(z, cls(z))).join("");
     const label = opts.label || (ask ? "Lageplan, markiert: " + ask.label : "Lageplan der Wettkampfstätte");
     return `<svg class="plan-svg${ask || pick ? " has-ask" : ""}${pick ? " has-pick" : ""}" viewBox="0 0 900 1230" role="img" aria-label="${esc(label)}">${s}</svg>`;
   }
 
-  const PLAN = { ROLES, ROLE_KEYS, ROLE_INFO, ZONES, LANES, AREAS, byId, svg, ids: ALL.map((z) => z.id), PICK_NAMES, roleAnswers, nameOf };
+  const PLAN = { ROLES, ROLE_KEYS, ROLE_INFO, ZONES, LANES, AREAS, byId, svg, ids: ALL.map((z) => z.id), PICK_NAMES, roleAnswers, zoneAnswers, rolesOf, nameOf };
   if (typeof module !== "undefined" && module.exports) module.exports = PLAN;
   else root.PLAN = PLAN;
 })(typeof window !== "undefined" ? window : globalThis);
