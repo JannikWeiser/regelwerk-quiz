@@ -58,7 +58,7 @@ Damit das nie vergessen wird:
 ## Lageplan-Fragen
 
 - Eigener, schematischer Lageplan einer Wettkampfstätte (`plan.js`): Isolation, Call Zone, Wand mit 4 Routen, Schiedsrichtertisch, Coaches, Media, Publikum usw. sowie die Zuständigkeitslinien von Routen-/Boulderschiedsrichtern, DAV-Schiedsrichter, Jurypräsident, Event Delegate und Local Organiser.
-- Erkunden: Kachel „Lageplan“ auf der Startseite (Schritt 2) oder Direktlink https://quiz.comptools.cloud/#lageplan – Bereich anklicken zeigt Zuständigkeit, Erklärung und Regelverweis (aus der jeweiligen Lageplan-Frage); eine Rolle in der Legende hebt ihren Bereich hervor; Knopf „Lageplan-Fragen üben“.
+- Im Quiz eigene Fragenart „Lageplan-Fragen“ (Einstellungen von Lernen/Prüfung, neben Text-, Video- und Topo-Fragen; funktioniert auch offline). Die Übersicht „wer ist zuständig“ (Bereich anklicken, Rollen hervorheben) gibt es nur im Admin (Knopf „Lageplan“), nicht im Quiz.
 - Frage: ein Bereich ist markiert, man wählt die zuständige Rolle. Nach dem Prüfen erscheint die Linie der zuständigen Rolle im Plan. Fragen G72–G94 (DAV, Allgemein, je Bereich eine).
 - Umgekehrt (Rollen-Frage, `"pl": {"r": "jp"}`): „Klicke alle Bereiche an, für die … zuständig ist“ – Bereiche im Plan anklicken (Mehrfachauswahl), nach dem Prüfen grün = richtig, rot = nicht zuständig, gestrichelt = fehlt. Antworten `o` = alle Bereiche (`PLAN.PICK_NAMES`), `a` = Bereiche der Rolle (`PLAN.roleAnswers`); `tools/check.js` prüft das. Ändert sich der Plan, `o`/`a` dieser Fragen neu eintragen. Fragen G95–G98 (Jurypräsident, DAV-Schiedsrichter, Routen-/Boulderschiedsrichter, Event Delegate; LOC bewusst nicht).
 
@@ -74,7 +74,7 @@ Damit das nie vergessen wird:
 
 ## Admin-Bereich
 
-Fragen bearbeiten, anlegen, ausblenden und löschen: https://comptools-admin.klettern.workers.dev (Link „Admin“ in der Fußzeile neben Impressum und Datenschutz). Eigenes Repo `comptools-admin`. Änderungen landen als Commit in `data/questions/*.json`, die Action veröffentlicht sie nach 1–2 Minuten.
+Fragen bearbeiten, anlegen, ausblenden und löschen: https://comptools-admin.klettern.workers.dev (Link „Admin“ in der Fußzeile neben Impressum, Datenschutz und „Prüfung mit Zugangscode“). Eigenes Repo `comptools-admin`. Änderungen landen als Commit in `data/questions/*.json`, die Action veröffentlicht sie nach 1–2 Minuten.
 
 Fortschritt und „Schwächen wiederholen“ werden pro Gerät im Browser gespeichert (localStorage).
 

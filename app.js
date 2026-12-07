@@ -66,7 +66,7 @@
       metaDesc: "Lern- und Prüfungsquiz für Schiedsrichterinnen und Schiedsrichter im Klettern: Lead, Boulder, Speed, Team Speed und Allgemeine Regeln – nach DAV- und World-Climbing-Regelwerk.",
       homeAria: "Zur Startseite", themeAria: "Farbschema wechseln",
       footerNote: "Inoffizielles Lernquiz für Schiedsrichterinnen und Schiedsrichter. Verbindlich sind allein die jeweils veröffentlichten Regelwerke (DAV bzw. World Climbing).",
-      footerLinks: '<a href="impressum.html">Impressum</a> · <a href="datenschutz.html">Datenschutz</a> · <a href="https://comptools-admin.klettern.workers.dev/" rel="nofollow noopener">Admin</a>',
+      footerLinks: '<a href="impressum.html">Impressum</a> · <a href="datenschutz.html">Datenschutz</a> · <a href="#pruefung">Prüfung mit Zugangscode</a> · <a href="https://comptools-admin.klettern.workers.dev/" rel="nofollow noopener">Admin</a>',
       footerAbbrDav: "DAV: <b>AR</b> Allgemeine Regeln · <b>WB</b> Wettkampfbestimmungen · <b>TO</b> Technical Officials · <b>Anhang A–D</b> Lead, Speed, Boulder, Team Speed",
       disc: { lead: "Lead", boulder: "Boulder", speed: "Speed", teamspeed: "Team Speed", allgemein: "Allgemeine Regeln" },
       levels: { 1: "Grundlagen", 2: "Fortgeschritten", 3: "Experte" },
@@ -94,12 +94,10 @@
       multiNote: "Bei Mehrfachauswahl zählt eine Frage nur dann als richtig, wenn genau alle richtigen Antworten gewählt sind.",
       pool: (n, want) => (n === 1 ? "1 Frage verfügbar" : `${n} Fragen verfügbar`) + (want > n ? (n === 1 ? ", sie wird gestellt" : `, es werden alle ${n} gestellt`) : "") + ".",
       poolEmpty: "Bitte mindestens eine Fragenart, einen Bereich und eine Schwierigkeit wählen.",
-      kinds: "Fragenart", kindText: "Textfragen", kindVideo: "Videofragen",
+      kinds: "Fragenart", kindText: "Textfragen", kindVideo: "Videofragen", kindPlan: "Lageplan-Fragen",
       kindHint: "Mehrere gewählt = gemischt. Video- und Topo-Fragen brauchen eine Internetverbindung.",
       kindOffline: "Du bist offline – Video- und Topo-Fragen sind nur mit Internetverbindung verfügbar.",
-      kindTopo: "Topo-Fragen", topoTag: "Topo", planTag: "Lageplan", planTitle: "Lageplan – wer ist zuständig?",
-      planIntro: "Bereich im Plan anklicken, um die Zuständigkeit zu sehen – oder eine Rolle wählen, um ihren Bereich hervorzuheben. Nach Nationalem Regelwerk Klettern 27.1.",
-      planPick: "Bereich im Plan anklicken.", modePlan: "Lageplan", modePlanDesc: "Wer ist wofür zuständig? Plan erkunden und Lageplan-Fragen üben.", planMulti: "Alle zutreffenden Bereiche im Plan anklicken – mehrere möglich.", planMiss: "Fehlt", planBad: "Nicht zuständig", planPractice: "Lageplan-Fragen üben", topoAria: "Routenfoto mit eingezeichneten Griffen",
+      kindTopo: "Topo-Fragen", topoTag: "Topo", planTag: "Lageplan", planMulti: "Alle zutreffenden Bereiche im Plan anklicken – mehrere möglich.", planMiss: "Fehlt", planBad: "Nicht zuständig", topoAria: "Routenfoto mit eingezeichneten Griffen",
       topoHint: "Beschrifte die markierten Griffe so, wie sie im Wertungs-Topo stehen: Griffnummer, Doppelgriff z. B. „13/14“, „-“ oder „x“ = kein Wertungsgriff. Tippe auf einen Buchstaben im Bild, um zum Feld zu springen.",
       topoField: (l) => `Wertung für Griff ${l}`, topoRight: "richtig", or: "oder",
       topoFollow: "Folgefehler", topoSum: (b, n) => `${b} von ${n} Griffen falsch.`,
@@ -158,7 +156,7 @@
       metaDesc: "Learning and exam quiz for climbing competition judges: lead, boulder, speed, team speed and general rules – based on the DAV and World Climbing rulebooks.",
       homeAria: "Go to start page", themeAria: "Toggle colour scheme",
       footerNote: "Unofficial learning quiz for judges. Only the officially published rulebooks (DAV or World Climbing) are binding.",
-      footerLinks: '<a href="impressum.html" hreflang="de">Legal notice (German)</a> · <a href="datenschutz.html" hreflang="de">Privacy policy (German)</a> · <a href="https://comptools-admin.klettern.workers.dev/" rel="nofollow noopener">Admin</a>',
+      footerLinks: '<a href="impressum.html" hreflang="de">Legal notice (German)</a> · <a href="datenschutz.html" hreflang="de">Privacy policy (German)</a> · <a href="#pruefung">Exam with access code</a> · <a href="https://comptools-admin.klettern.workers.dev/" rel="nofollow noopener">Admin</a>',
       footerAbbrDav: "DAV: <b>AR</b> General Rules · <b>WB</b> Competition Provisions · <b>TO</b> Technical Officials · <b>Anhang A–D</b> Lead, Speed, Boulder, Team Speed",
       disc: { lead: "Lead", boulder: "Boulder", speed: "Speed", teamspeed: "Team Speed", allgemein: "General Rules" },
       levels: { 1: "Basic", 2: "Advanced", 3: "Expert" },
@@ -186,12 +184,10 @@
       multiNote: "Multiple-answer questions only count as correct if exactly all correct answers are selected.",
       pool: (n, want) => (n === 1 ? "1 question available" : `${n} questions available`) + (want > n ? (n === 1 ? "; it will be asked" : `; all ${n} will be asked`) : "") + ".",
       poolEmpty: "Please select at least one question type, one area and one difficulty level.",
-      kinds: "Question type", kindText: "Text questions", kindVideo: "Video questions",
+      kinds: "Question type", kindText: "Text questions", kindVideo: "Video questions", kindPlan: "Venue plan questions",
       kindHint: "Several selected = mixed. Video and topo questions need an internet connection.",
       kindOffline: "You are offline – video and topo questions are only available online.",
-      kindTopo: "Topo questions", topoTag: "Topo", planTag: "Venue plan", planTitle: "Venue plan – who is responsible?",
-      planIntro: "Click an area to see who is responsible – or pick a role to highlight its area. Based on the German national rulebook (DAV 27.1), in German.",
-      planPick: "Click an area in the plan.", modePlan: "Venue plan", modePlanDesc: "Who is responsible for what? Explore the plan and practise venue plan questions.", planMulti: "Click all matching areas in the plan – several possible.", planMiss: "Missing", planBad: "Not responsible", planPractice: "Practise venue plan questions", topoAria: "Route photo with marked holds",
+      kindTopo: "Topo questions", topoTag: "Topo", planTag: "Venue plan", planMulti: "Click all matching areas in the plan – several possible.", planMiss: "Missing", planBad: "Not responsible", topoAria: "Route photo with marked holds",
       topoHint: "Label the marked holds as they appear on the scoring topo: hold number, dual hold e.g. “13/14”, “-” or “x” = not a scoring hold. Tap a letter in the image to jump to its field.",
       topoField: (l) => `Score for hold ${l}`, topoRight: "correct", or: "or",
       topoFollow: "follow-on error", topoSum: (b, n) => `${b} of ${n} holds wrong.`,
@@ -471,7 +467,7 @@
   // ---------- Videos (nur online; werden nicht offline gespeichert) ----------
   // Lokal (tools/serve.mjs + Admin per wrangler dev) kommen die Videos vom lokalen Admin-Worker
   const VIDEO_BASE = location.hostname === "localhost" ? "http://localhost:8787/media/" : "https://comptools-admin.klettern.workers.dev/media/";
-  const kindOf = (q) => (q.v ? "video" : q.t ? "topo" : "text");
+  const kindOf = (q) => (q.v ? "video" : q.t ? "topo" : q.pl ? "plan" : "text");
   const MEDIA_BASE = VIDEO_BASE;
   let videoBox = null, videoFor = null;
   function releaseVideo() {
@@ -671,15 +667,10 @@
           <strong>${t.modeReview}</strong>
           <span class="desc">${t.reviewDesc(weak)}</span>
         </button>
-        <button class="mode" data-mode="official" type="button">
+        ${load(OFFICIAL_KEY, null) ? `<button class="mode" data-mode="official" type="button">
           <span class="icon" aria-hidden="true">⚿</span>
-          <strong>${load(OFFICIAL_KEY, null) ? t.offResumeTitle : t.offTitle}</strong>
+          <strong>${t.offResumeTitle}</strong>
           <span class="desc">${t.offDesc}</span>
-        </button>
-        ${window.PLAN ? `<button class="mode" data-mode="plan" type="button">
-          <span class="icon" aria-hidden="true">▦</span>
-          <strong>${t.modePlan}</strong>
-          <span class="desc">${t.modePlanDesc}</span>
         </button>` : ""}
       </div>
 
@@ -719,7 +710,6 @@
       const m = b.dataset.mode;
       if (m === "review") startReview();
       else if (m === "official") renderCodeEntry();
-      else if (m === "plan") { renderPlan(); window.scrollTo({ top: 0 }); }
       else renderSetup(m);
     }));
     document.getElementById("shareBox").addEventListener("change", (ev) => {
@@ -741,7 +731,7 @@
   function renderSetup(mode, draft) {
     const exam = mode === "exam";
     const p = Object.assign({
-      kinds: ["text", "video", "topo"],
+      kinds: ["text", "video", "topo", "plan"],
       discs: DISCIPLINES.slice(),
       learnCount: "20",
       levels: ["1", "2", "3"],
@@ -751,6 +741,8 @@
     }, prefs.setup || {}, draft || {});
     // Topo-Fragen sind neu: bei gespeicherten Einstellungen von früher einmalig mit auswählen
     if (!draft && prefs.setup && !prefs.setup.topoSeen && !p.kinds.includes("topo")) p.kinds = p.kinds.concat("topo");
+    // Lageplan-Fragen sind neu: ebenso einmalig mit auswählen
+    if (!draft && prefs.setup && !prefs.setup.planSeen && !p.kinds.includes("plan")) p.kinds = p.kinds.concat("plan");
 
     const chips = DISCIPLINES.filter((d) => countIn(d)).map((d) => `
       <label class="chip d-${d}">
@@ -766,14 +758,14 @@
     const kindCount = (k) => QUESTIONS.filter((q) => inSel(q) && kindOf(q) === k).length;
     const offline = !navigator.onLine;
     // Video- und Topo-Fragen nur online (Medien kommen vom Admin-Worker)
-    const KINDS = [["text", t.kindText], ["video", "▶ " + t.kindVideo], ["topo", "⌖ " + t.kindTopo]].filter(([k]) => kindCount(k) > 0);
+    const KINDS = [["text", t.kindText], ["video", "▶ " + t.kindVideo], ["topo", "⌖ " + t.kindTopo], ["plan", "▦ " + t.kindPlan]].filter(([k]) => kindCount(k) > 0);
     const hasVideo = KINDS.length > 1;
     if (hasVideo && !p.kinds.some((k) => KINDS.some(([x]) => x === k))) p.kinds = KINDS.map(([k]) => k);
     const kindChips = hasVideo ? `
         <div class="field">
           <span class="flabel">${t.kinds}</span>
           <div class="chips">${KINDS.map(([k, label]) => {
-            const net = k !== "text";
+            const net = k === "video" || k === "topo";
             return `<label class="chip plain"><input type="checkbox" name="kind" value="${k}" ${p.kinds.includes(k) && !(net && offline) ? "checked" : ""} ${net && offline ? "disabled" : ""}>${label}<span class="cnt">${kindCount(k)}</span></label>`;
           }).join("")}
           </div>
@@ -826,7 +818,7 @@
     function readForm() {
       const fd = new FormData(form);
       return {
-        kinds: hasVideo ? fd.getAll("kind") : (offline ? ["text"] : ["text", "video", "topo"]),
+        kinds: hasVideo ? fd.getAll("kind") : (offline ? ["text", "plan"] : ["text", "video", "topo", "plan"]),
         discs: fd.getAll("disc"),
         levels: fd.getAll("lvl"),
         learnCount: fd.get("learnCount") || p.learnCount,
@@ -838,7 +830,7 @@
     }
     // Beim Sprachwechsel bleiben die bisherigen Eingaben erhalten.
     rerender = () => renderSetup(mode, readForm());
-    const pool = (s) => QUESTIONS.filter((q) => inSel(q) && s.kinds.includes(kindOf(q)) && (!offline || kindOf(q) === "text") &&
+    const pool = (s) => QUESTIONS.filter((q) => inSel(q) && s.kinds.includes(kindOf(q)) && (!offline || kindOf(q) === "text" || kindOf(q) === "plan") &&
       s.discs.includes(q.d) && s.levels.includes(String(q.lvl)));
     const update = () => {
       const s = readForm();
@@ -858,7 +850,7 @@
     form.addEventListener("submit", (ev) => {
       ev.preventDefault();
       const s = readForm();
-      prefs.setup = Object.assign({}, prefs.setup, s, { topoSeen: true });
+      prefs.setup = Object.assign({}, prefs.setup, s, { topoSeen: true, planSeen: true });
       save(PREF_KEY, prefs);
       let qs = shuffle(pool(s));
       if (!exam && s.unseen) {
@@ -1189,49 +1181,6 @@
     return `<figure class="qplan">${PLAN.svg({ ask: q.pl.z, solved })}</figure>`;
   }
 
-  // ---------- Lageplan erkunden (#lageplan) ----------
-  // Zu einem Bereich die Lageplan-Frage (Erklärung, Regelverweis); Routen ohne eigene Frage nutzen die Routen-Frage
-  const planIds = () => QUESTIONS.filter((q) => q.pl && window.PLAN && (PLAN.byId(q.pl.z) || isPick(q))).map((q) => q.id);
-  function planQ(z) {
-    const qs = QUESTIONS.filter((q) => q.pl && q.pl.z);
-    return qs.find((q) => q.pl.z === z.id) || (z.role === "rs" ? qs.find((q) => PLAN.byId(q.pl.z)?.role === "rs" && /^r\d$/.test(q.pl.z)) : null);
-  }
-  function renderPlan(sel, focus) {
-    releaseVideo();
-    stopTimer();
-    session = null;
-    rerender = () => renderPlan(sel, focus);
-    const z = sel ? PLAN.byId(sel) : null, q = z ? planQ(z) : null;
-    const chip = (k) => `<span class="plan-role"><span class="plan-sw sw-${k}"></span>${esc(PLAN.ROLES[k])}</span>`;
-    const info = z
-      ? `<h2>${esc(z.label)}</h2>${chip(z.role)}${q ? `<p lang="de">${esc(q.e)}</p><p class="ref small">${t.ref}: <b lang="de">${refHtml(q)}</b></p>` : ""}`
-      : `<p class="muted">${t.planPick}</p>`;
-    const legend = `<ul class="plan-legend">${PLAN.ROLE_KEYS.map((k) => `<li><button type="button" data-role="${k}" aria-pressed="${focus === k}">
-      <span class="plan-sw sw-${k}"></span><span><b lang="de">${esc(PLAN.ROLES[k])}</b><small lang="de">${esc(PLAN.ROLE_INFO[k].text)}</small></span></button></li>`).join("")}</ul>`;
-    app.innerHTML = `
-      <div class="section-title" style="margin-top:12px"><h1 style="margin:0">${t.planTitle}</h1></div>
-      <p class="muted">${t.planIntro}</p>
-      <div class="plan-explore">
-        <div class="card plan-box" data-focus="${focus || ""}">${PLAN.svg({ interactive: true, sel })}</div>
-        <div class="card plan-side" aria-live="polite">${info}<hr>${legend}</div>
-      </div>
-      <div class="actions">
-        <button class="btn secondary" type="button" id="toHome">${t.home}</button>
-        ${planIds().length ? `<button class="btn" type="button" id="planQuiz">${t.planPractice}</button>` : ""}
-      </div>`;
-    const box = app.querySelector(".plan-box");
-    const pick = (g) => { renderPlan(g.dataset.zone === sel ? null : g.dataset.zone, focus); app.querySelector(`[data-zone="${g.dataset.zone}"]`)?.focus(); };
-    box.addEventListener("click", (ev) => { const g = ev.target.closest("[data-zone]"); if (g) pick(g); });
-    box.addEventListener("keydown", (ev) => { const g = ev.target.closest("[data-zone]"); if (g && (ev.key === "Enter" || ev.key === " ")) { ev.preventDefault(); pick(g); } });
-    app.querySelectorAll(".plan-legend [data-role]").forEach((b) => b.addEventListener("click", () => {
-      renderPlan(sel, focus === b.dataset.role ? null : b.dataset.role);
-      app.querySelector(`[data-role="${b.dataset.role}"]`)?.focus();
-    }));
-    document.getElementById("toHome").addEventListener("click", renderHome);
-    const pq = document.getElementById("planQuiz");
-    if (pq) pq.addEventListener("click", () => startSession("learn", shuffle(planIds())));
-  }
-
   // Aufklappbarer Eintrag in Auswertungen: Antworten bzw. Topo mit Lösung, Erklärung, Regelverweis
   function reviewItem(q, given, ok) {
     const ql = langOf(q);
@@ -1548,9 +1497,12 @@
 
   // Direktlink #lageplan auch bei bereits geöffneter Seite (nicht während einer laufenden Sitzung)
   window.addEventListener("hashchange", () => {
-    if (location.hash !== "#lageplan" || !window.PLAN || (session && !session.finished)) return;
+    // Fußzeile „Prüfung mit Zugangscode“ (#pruefung); nicht während einer laufenden Sitzung
+    if (!/^#(pruefung|exam)$/.test(location.hash)) return;
     history.replaceState(null, "", location.pathname + location.search);
-    renderPlan();
+    if (session && !session.finished) return;
+    renderCodeEntry();
+    window.scrollTo({ top: 0 });
   });
 
   window.addEventListener("beforeunload", (ev) => {
@@ -1561,10 +1513,6 @@
   applyLang();
   const topoIds = () => QUESTIONS.filter((q) => kindOf(q) === "topo").map((q) => q.id);
   if (/^#(pruefung|exam)$/.test(location.hash)) renderCodeEntry();
-  else if (location.hash === "#lageplan" && window.PLAN) {
-    history.replaceState(null, "", location.pathname + location.search);
-    renderPlan();
-  }
   else if (location.hash === "#topo" && navigator.onLine && topoIds().length) {
     history.replaceState(null, "", location.pathname + location.search);
     startSession("learn", topoIds());
