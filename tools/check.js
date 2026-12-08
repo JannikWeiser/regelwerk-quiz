@@ -47,6 +47,12 @@ for (const q of Q) {
   if (q.stufe !== undefined && ![1, 2, 3].includes(q.stufe)) fail(q.id, "stufe ungültig");
   if (q.c !== undefined && typeof q.c !== "boolean") fail(q.id, "c muss true/false sein");
   if (q.hidden !== undefined && typeof q.hidden !== "boolean") fail(q.id, "hidden muss true/false sein");
+  // Schiedsrichter-Einweisung: ew = Disziplinen der Einweisung (lead/boulder), ewo = nur in der Einweisung
+  if (q.ew !== undefined && (!Array.isArray(q.ew) || !q.ew.length || q.ew.some((d) => !["lead", "boulder"].includes(d)) || new Set(q.ew).size !== q.ew.length))
+    fail(q.id, "ew muss eine Liste aus „lead“/„boulder“ sein");
+  if (q.ew !== undefined && q.rb !== "dav") fail(q.id, "Einweisung (ew) nur für DAV-Fragen");
+  if (q.ewo !== undefined && (q.ewo !== true || q.ew === undefined || q.fk !== undefined || q.all !== undefined))
+    fail(q.id, "ewo (nur Einweisung) muss true sein, braucht ew und darf keine Fallkette bzw. regelwerksübergreifend sein");
   if (q.v !== undefined) {
     // Videofrage: Datei im Videospeicher (R2) des Admin-Bereichs, optional Ausschnitt from/to in Sekunden
     if (!q.v || !/^quiz\/[a-f0-9-]{36}\.(mp4|webm|mov)$/.test(q.v.f || "")) fail(q.id, "v.f (Videodatei) ungültig");
@@ -95,6 +101,7 @@ for (const [fk, list] of Object.entries(chains)) {
   if (list.length < 2) fail(fk, "Fallkette braucht mindestens 2 Schritte");
   if (steps.some((n, i) => n !== i + 1)) fail(fk, "Schritte der Fallkette nicht lückenlos 1…n: " + steps.join(","));
   if (new Set(list.map((q) => q.rb + ":" + q.d)).size > 1) fail(fk, "Schritte der Fallkette in verschiedenen Regelwerken/Bereichen");
+  if (new Set(list.map((q) => JSON.stringify(q.ew || []))).size > 1) fail(fk, "Schritte der Fallkette mit unterschiedlicher Einweisung (ew)");
   if (list.some((q) => q.hidden) && list.some((q) => !q.hidden)) console.log(`Hinweis: Fallkette ${fk} teilweise ausgeblendet`);
 }
 

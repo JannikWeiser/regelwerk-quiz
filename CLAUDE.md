@@ -34,3 +34,5 @@ Das Skript führt in fester Reihenfolge aus und bricht bei jedem Fehler ab:
 - Fragen bleiben in der Sprache ihres Regelwerks (DAV deutsch, World Climbing englisch).
 - Felder `fk`/`fs` = Fallkette (Schritte werden zusammen gestellt; Regeln in `tools/check.js`, README „Fallketten“).
 - Fehlermeldungen und anonyme Antwortzählung gehen an den Admin-Worker (`/api/public/…`); keine personenbezogenen Daten senden. Bei Änderungen daran die Datenschutzerklärung (Abschnitt 6) mitziehen.
+
+- Schiedsrichter-Einweisung (nur über die Fußzeile bzw. Link `#einweisung`, `#einweisung-lead`, `#einweisung-boulder`): Übungsrunde für Routen-/Boulderschiedsrichter, immer DAV-Fassung (deutsch), sofortige Auflösung wie Lernen (Modus `ew`). Feld `ew` = Liste der Disziplinen (`lead`/`boulder`), in deren Einweisung die Frage vorkommt; `ewo: true` = nur in der Einweisung (nicht im normalen Quiz, nicht in Fortschritt/Zählern; eigene IDs `EL..`/`EB..`). Nur DAV-Fragen; `ewo` ohne Fallkette und ohne `all` (prüft `check.js`). Admin: Häkchen im Editor und im Videofragen-Dialog (leichtere Videos „nur Einweisung“).

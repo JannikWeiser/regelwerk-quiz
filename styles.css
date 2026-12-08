@@ -454,3 +454,11 @@ body.modal-open { overflow: hidden; }
 .plan-svg .pl-g-miss .pl-s { fill: none; stroke: var(--ok, #16a34a); stroke-width: 4; stroke-dasharray: 8 5; }
 .pick-sum { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 4px; font-size: 14.5px; }
 .pick-sum .miss b, .pick-sum .ok b { color: var(--ok, #16a34a); } .pick-sum .bad b { color: var(--bad, #dc2626); }
+
+/* Schiedsrichter-Einweisung (#einweisung) */
+.ew-choice { display: flex; flex-direction: column; gap: 6px; padding: 12px 0; border-top: 1px solid var(--border); }
+.ew-choice .btn { justify-content: flex-start; gap: 8px; align-self: flex-start; }
+.ew-choice .btn .small { opacity: .85; font-weight: 400; }
+.ew-choice .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--dc, currentColor); display: inline-block; }
+.ew-link { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.ew-link code { font-size: 12.5px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 6px; padding: 3px 6px; word-break: break-all; user-select: all; }

@@ -1,7 +1,10 @@
 (function () {
   "use strict";
 
-  const QUESTIONS = window.QUESTIONS || [];
+  // Schiedsrichter-Einweisung: ew = Disziplinen (lead/boulder), in deren Einweisung die Frage vorkommt;
+  // ewo = nur in der Einweisung (nicht im normalen Quiz, nicht in Statistik und Fortschritt).
+  const ALL_Q = window.QUESTIONS || [];
+  const QUESTIONS = ALL_Q.filter((q) => !q.ewo);
   // Schwierigkeit:
   // 1. Die Kategorie (cat) bestimmt die Grundstufe: W Wertung/leichte Verfahren → Grundlagen,
   //    J JP-Fragen/schwere Verfahren → Fortgeschritten, O Organisation/Medaillen/Disziplinarisches → Experte.
@@ -35,11 +38,11 @@
     if (p <= SHIFT_DOWN) l = Math.max(1, l - 1);
     return l;
   }
-  QUESTIONS.forEach((q) => {
+  ALL_Q.forEach((q) => {
     if (!q.rb) q.rb = "dav";
     q.lvl = levelOf(q);
   });
-  const BY_ID = Object.fromEntries(QUESTIONS.map((q) => [q.id, q]));
+  const BY_ID = Object.fromEntries(ALL_Q.map((q) => [q.id, q]));
   // Fallketten: Schritte einer Kette (fk) werden immer zusammen und in Reihenfolge (fs) gestellt
   const CHAINS = {};
   QUESTIONS.forEach((q) => { if (q.fk) (CHAINS[q.fk] = CHAINS[q.fk] || []).push(q); });
@@ -66,7 +69,7 @@
       metaDesc: "Lern- und Prüfungsquiz für Schiedsrichterinnen und Schiedsrichter im Klettern: Lead, Boulder, Speed, Team Speed und Allgemeine Regeln – nach DAV- und World-Climbing-Regelwerk.",
       homeAria: "Zur Startseite", themeAria: "Farbschema wechseln",
       footerNote: "Inoffizielles Lernquiz für Schiedsrichterinnen und Schiedsrichter. Verbindlich sind allein die jeweils veröffentlichten Regelwerke (DAV bzw. World Climbing).",
-      footerLinks: '<a href="impressum.html">Impressum</a> · <a href="datenschutz.html">Datenschutz</a> · <a href="#pruefung">Prüfung mit Zugangscode</a> · <a href="https://comptools-admin.klettern.workers.dev/" rel="nofollow noopener">Admin</a>',
+      footerLinks: '<a href="impressum.html">Impressum</a> · <a href="datenschutz.html">Datenschutz</a> · <a href="#pruefung">Prüfung mit Zugangscode</a> · <a href="#einweisung">Schiedsrichter-Einweisung</a> · <a href="https://comptools-admin.klettern.workers.dev/" rel="nofollow noopener">Admin</a>',
       footerAbbrDav: "DAV: <b>AR</b> Allgemeine Regeln · <b>WB</b> Wettkampfbestimmungen · <b>TO</b> Technical Officials · <b>Anhang A–D</b> Lead, Speed, Boulder, Team Speed",
       disc: { lead: "Lead", boulder: "Boulder", speed: "Speed", teamspeed: "Team Speed", allgemein: "Allgemeine Regeln" },
       levels: { 1: "Grundlagen", 2: "Fortgeschritten", 3: "Experte" },
@@ -85,7 +88,13 @@
       progAria: (l, ok, n, bad) => `${l}: ${ok} von ${n} richtig, ${bad} falsch`,
       legendOk: "zuletzt richtig", legendBad: "zuletzt falsch", legendLocal: "Gespeichert nur in diesem Browser.",
       lastRuns: "Letzte Durchgänge",
-      modeName: { learn: "Lernen", exam: "Prüfung", review: "Wiederholung", official: "Prüfung" },
+      modeName: { learn: "Lernen", exam: "Prüfung", review: "Wiederholung", official: "Prüfung", ew: "Einweisung" },
+      ewTitle: "Schiedsrichter-Einweisung", ewTitleD: (d) => `Einweisung ${d}`,
+      ewIntro: "Übungsfragen für Routen- und Boulderschiedsrichter: Wertung (Top, Zone, Plus), Start, Z-Clip, Technical Incident und was du in typischen Situationen tust. Wähle deine Disziplin – den Link kannst du an die Schiedsrichter weitergeben.",
+      ewIntroD: (n) => `${n} Fragen zur Wertung und zu deinen Aufgaben als Schiedsrichter. Nach jeder Antwort siehst du direkt die Lösung mit Erklärung und Regelverweis.`,
+      ewChoose: (d) => `Einweisung ${d}`, ewJudge: { lead: "für Routenschiedsrichter", boulder: "für Boulderschiedsrichter" },
+      ewLink: "Link zum Weitergeben", ewCopy: "Link kopieren", ewCopied: "Link kopiert", ewStart: "Einweisung starten", ewOther: "Andere Disziplin",
+      ewVideoOff: (n) => `Ohne Internet fehlen ${n} Videofragen.`,
       resetConfirm: "Gesamten Lernfortschritt in diesem Browser löschen?",
       setupExam: "Prüfung einstellen", setupLearn: "Lernmodus",
       rbLine: (n) => (n > 1 ? "Regelwerke" : "Regelwerk"), change: "ändern",
@@ -156,7 +165,7 @@
       metaDesc: "Learning and exam quiz for climbing competition judges: lead, boulder, speed, team speed and general rules – based on the DAV and World Climbing rulebooks.",
       homeAria: "Go to start page", themeAria: "Toggle colour scheme",
       footerNote: "Unofficial learning quiz for judges. Only the officially published rulebooks (DAV or World Climbing) are binding.",
-      footerLinks: '<a href="impressum.html" hreflang="de">Legal notice (German)</a> · <a href="datenschutz.html" hreflang="de">Privacy policy (German)</a> · <a href="#pruefung">Exam with access code</a> · <a href="https://comptools-admin.klettern.workers.dev/" rel="nofollow noopener">Admin</a>',
+      footerLinks: '<a href="impressum.html" hreflang="de">Legal notice (German)</a> · <a href="datenschutz.html" hreflang="de">Privacy policy (German)</a> · <a href="#pruefung">Exam with access code</a> · <a href="#einweisung">Judge briefing (German)</a> · <a href="https://comptools-admin.klettern.workers.dev/" rel="nofollow noopener">Admin</a>',
       footerAbbrDav: "DAV: <b>AR</b> General Rules · <b>WB</b> Competition Provisions · <b>TO</b> Technical Officials · <b>Anhang A–D</b> Lead, Speed, Boulder, Team Speed",
       disc: { lead: "Lead", boulder: "Boulder", speed: "Speed", teamspeed: "Team Speed", allgemein: "General Rules" },
       levels: { 1: "Basic", 2: "Advanced", 3: "Expert" },
@@ -175,7 +184,13 @@
       progAria: (l, ok, n, bad) => `${l}: ${ok} of ${n} correct, ${bad} incorrect`,
       legendOk: "last answered correctly", legendBad: "last answered incorrectly", legendLocal: "Stored in this browser only.",
       lastRuns: "Recent sessions",
-      modeName: { learn: "Learn", exam: "Exam", review: "Review", official: "Exam" },
+      modeName: { learn: "Learn", exam: "Exam", review: "Review", official: "Exam", ew: "Briefing" },
+      ewTitle: "Judge briefing", ewTitleD: (d) => `Briefing ${d}`,
+      ewIntro: "Practice questions for route and boulder judges (in German, DAV rules): scoring (Top, Zone, Plus), start, z-clip, Technical Incident and what to do in typical situations. Choose your discipline – you can pass the link on to the judges.",
+      ewIntroD: (n) => `${n} questions on scoring and your tasks as a judge (in German). After each answer you see the solution with explanation and rule reference.`,
+      ewChoose: (d) => `Briefing ${d}`, ewJudge: { lead: "for route judges", boulder: "for boulder judges" },
+      ewLink: "Link to share", ewCopy: "Copy link", ewCopied: "Link copied", ewStart: "Start briefing", ewOther: "Other discipline",
+      ewVideoOff: (n) => `Without internet ${n} video questions are left out.`,
       resetConfirm: "Delete all learning progress stored in this browser?",
       setupExam: "Set up exam", setupLearn: "Learning mode",
       rbLine: (n) => (n > 1 ? "Rulebooks" : "Rulebook"), change: "change",
@@ -609,6 +624,8 @@
   function renderHome() {
     releaseVideo();
     rerender = renderHome;
+    // Einweisungs-Link aus der Adresse nehmen, damit die Fußzeile ihn erneut öffnen kann
+    if (/^#einweisung/.test(location.hash)) history.replaceState(null, "", location.pathname + location.search);
     stopTimer();
     const rbs = selRbs();
     const total = QUESTIONS.filter(inSel).length;
@@ -1068,6 +1085,63 @@
     if (session.idx > 0) { session.idx--; if (session.mode === "official") saveOfficial(); renderQuestion(); focusMain(); }
   }
 
+  // ---------- Schiedsrichter-Einweisung (#einweisung, #einweisung-lead, #einweisung-boulder) ----------
+  // Nur über die Fußzeile bzw. den Link erreichbar; Fragen mit ew (DAV, deutsch), auch die nur dafür (ewo).
+  const EW_DISC = ["lead", "boulder"];
+  const ewIds = (d) => ALL_Q.filter((q) => Array.isArray(q.ew) && q.ew.includes(d) && (navigator.onLine || kindOf(q) !== "video")).map((q) => q.id);
+  const ewLink = (d) => location.origin + location.pathname + "#einweisung" + (d ? "-" + d : "");
+  function renderEinweisung(d) {
+    releaseVideo();
+    stopTimer();
+    session = null;
+    rerender = () => renderEinweisung(d);
+    if (!EW_DISC.includes(d)) d = null;
+    // Adresse passend zur Ansicht, damit sie direkt geteilt werden kann
+    history.replaceState(null, "", location.pathname + location.search + "#einweisung" + (d ? "-" + d : ""));
+    const copyRow = (dd) => `<div class="ew-link"><span class="small muted">${t.ewLink}:</span> <code>${esc(ewLink(dd))}</code>
+      <button class="btn secondary small" type="button" data-copy="${dd}">${t.ewCopy}</button></div>`;
+    if (!EW_DISC.includes(d)) {
+      app.innerHTML = `
+        <div class="section-title" style="margin-top:12px"><h1 style="margin:0">${t.ewTitle}</h1></div>
+        <div class="card stack">
+          <p style="margin:0">${t.ewIntro}</p>
+          ${EW_DISC.map((dd) => `<div class="ew-choice d-${dd}">
+            <button class="btn" type="button" data-ew="${dd}"><span class="dot"></span>${t.ewChoose(t.disc[dd])} <span class="small">${t.ewJudge[dd]}</span></button>
+            ${copyRow(dd)}</div>`).join("")}
+          <div class="actions"><button class="btn secondary" type="button" id="backBtn">${t.back}</button></div>
+        </div>`;
+    } else {
+      const all = ALL_Q.filter((q) => Array.isArray(q.ew) && q.ew.includes(d));
+      const ids = ewIds(d), missing = all.length - ids.length;
+      app.innerHTML = `
+        <div class="section-title" style="margin-top:12px"><h1 style="margin:0">${t.ewTitleD(t.disc[d])}</h1></div>
+        <div class="card stack">
+          <p style="margin:0"><b>${t.ewTitle}</b> · ${t.ewJudge[d]}</p>
+          <p style="margin:0">${t.ewIntroD(ids.length)}</p>
+          ${missing ? `<p class="hint">${t.ewVideoOff(missing)}</p>` : ""}
+          ${copyRow(d)}
+          <div class="actions">
+            <button class="btn secondary" type="button" id="otherBtn">${t.ewOther}</button>
+            <button class="btn" type="button" id="ewGo" ${ids.length ? "" : "disabled"}>${t.ewStart}</button>
+          </div>
+        </div>`;
+      document.getElementById("otherBtn").addEventListener("click", () => renderEinweisung(null));
+      document.getElementById("ewGo").addEventListener("click", () => {
+        const order = expandChains(shuffle(ids.slice()));
+        // Immer die deutsche DAV-Fassung zeigen, unabhängig vom gewählten Regelwerk
+        startSession("ew", order, { ew: d, qmap: Object.fromEntries(order.map((id) => [id, BY_ID[id]])) });
+        focusMain();
+      });
+    }
+    app.querySelectorAll("[data-ew]").forEach((b) => b.addEventListener("click", () => renderEinweisung(b.dataset.ew)));
+    app.querySelectorAll("[data-copy]").forEach((b) => b.addEventListener("click", async () => {
+      try { await navigator.clipboard.writeText(ewLink(b.dataset.copy)); toast(t.ewCopied); } catch { /* Link steht zum Markieren da */ }
+    }));
+    const back = document.getElementById("backBtn");
+    if (back) back.addEventListener("click", renderHome);
+    focusMain();
+  }
+
   // ---------- Finish / Results ----------
   function finish(aborted) {
     const s = session;
@@ -1150,7 +1224,7 @@
     const on = (id, fn) => { const el = document.getElementById(id); if (el) el.addEventListener("click", fn); };
     on("retryWrong", () => startReview(wrong.map((it) => it.id)));
     app.querySelectorAll("details").forEach((d) => d.addEventListener("toggle", () => wireTopo(d), { once: true }));
-    on("again", () => (s.mode === "review" ? startReview() : renderSetup(s.mode)));
+    on("again", () => (s.mode === "review" ? startReview() : s.mode === "ew" ? renderEinweisung(s.ew) : renderSetup(s.mode)));
     on("toHome", () => { session = null; renderHome(); });
     focusMain();
   }
@@ -1499,10 +1573,13 @@
 
   // Direktlink #lageplan auch bei bereits geöffneter Seite (nicht während einer laufenden Sitzung)
   window.addEventListener("hashchange", () => {
-    // Fußzeile „Prüfung mit Zugangscode“ (#pruefung); nicht während einer laufenden Sitzung
-    if (!/^#(pruefung|exam)$/.test(location.hash)) return;
+    // Fußzeile „Prüfung mit Zugangscode“ (#pruefung) bzw. „Schiedsrichter-Einweisung“ (#einweisung[-lead|-boulder]);
+    // nicht während einer laufenden Sitzung
+    const ew = /^#einweisung(?:-(lead|boulder))?$/.exec(location.hash);
+    if (!ew && !/^#(pruefung|exam)$/.test(location.hash)) return;
+    if (session && !session.finished) { history.replaceState(null, "", location.pathname + location.search); return; }
+    if (ew) { renderEinweisung(ew[1] || null); window.scrollTo({ top: 0 }); return; }
     history.replaceState(null, "", location.pathname + location.search);
-    if (session && !session.finished) return;
     renderCodeEntry();
     window.scrollTo({ top: 0 });
   });
@@ -1514,7 +1591,9 @@
 
   applyLang();
   const topoIds = () => QUESTIONS.filter((q) => kindOf(q) === "topo").map((q) => q.id);
+  const ewHash = /^#einweisung(?:-(lead|boulder))?$/.exec(location.hash);
   if (/^#(pruefung|exam)$/.test(location.hash)) renderCodeEntry();
+  else if (ewHash) renderEinweisung(ewHash[1] || null);
   else if (location.hash === "#topo" && navigator.onLine && topoIds().length) {
     history.replaceState(null, "", location.pathname + location.search);
     startSession("learn", topoIds());

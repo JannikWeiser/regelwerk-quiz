@@ -97,3 +97,10 @@ Jede Frage hat drei Angaben:
 - **Stufe aus den Antworten:** Sobald je Gruppe (Regelwerk + Bereich) mind. 10 Fragen je mind. 20 anonyme Antworten haben, ersetzt die Fehlerquote die Punkte-Stufe: schwerste 10 % Experte, leichteste 50 % Grundlagen, Rest Fortgeschritten. Das Quiz holt die Stufen stündlich vom Admin-Worker (`/api/public/levels`) und merkt sich den letzten Stand für offline. `stufe` hat weiterhin Vorrang.
 
 Mehrfachauswahl zählt nicht.
+
+## Schiedsrichter-Einweisung
+
+- Eigene Übungsrunde für Routen- und Boulderschiedsrichter, nur über die Fußzeile („Schiedsrichter-Einweisung“) bzw. per Link erreichbar: `#einweisung-lead` (Routenschiedsrichter) und `#einweisung-boulder` (Boulderschiedsrichter) – zum Weitergeben, mit „Link kopieren“.
+- Inhalt: Wertungsfragen (Plus/Top im Lead, Zone/Top im Bouldern, Start, Z-Clip, schwarzes Tape) und Aufgaben (Technical Incident melden usw.), auch Videofragen; nach jeder Antwort Lösung mit Erklärung.
+- Fragen mit `ew` (Disziplinen) gehören dazu; `ewo: true` nur in der Einweisung (z. B. leichtere Videos). Im Admin per Häkchen.
+
