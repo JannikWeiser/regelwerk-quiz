@@ -1120,7 +1120,7 @@
       app.innerHTML = `
         <div class="section-title" style="margin-top:12px"><h1 style="margin:0">${t.ewTitleD(t.disc[d])}</h1></div>
         <div class="card stack">
-          <figure class="ew-hero"><img src="img/einweisung-${d}.jpg" alt="${esc(t.ewImgAlt[d])}" width="1200" height="${d === "lead" ? 800 : 675}" decoding="async" style="object-position:${d === "lead" ? "50% 45%" : "20% 75%"}">
+          <figure class="ew-hero"><img src="img/einweisung-${d}.jpg" alt="${esc(t.ewImgAlt[d])}" width="1200" height="${d === "lead" ? 732 : 675}" decoding="async" style="object-position:${d === "lead" ? "50% 45%" : "20% 75%"}">
             ${t.ewImgCredit[d] ? `<figcaption>${esc(t.ewImgCredit[d])}</figcaption>` : ""}</figure>
           <p style="margin:0"><b>${t.ewTitle}</b> · ${t.ewJudge[d]}</p>
           <p style="margin:0">${t.ewIntroD(ids.length)}</p>
