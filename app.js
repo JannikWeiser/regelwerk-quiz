@@ -95,6 +95,8 @@
       ewChoose: (d) => `Einweisung ${d}`, ewJudge: { lead: "für Routenschiedsrichter", boulder: "für Boulderschiedsrichter" },
       ewLink: "Link zum Weitergeben", ewCopy: "Link kopieren", ewCopied: "Link kopiert", ewStart: "Einweisung starten", ewOther: "Andere Disziplin",
       ewVideoOff: (n) => `Ohne Internet fehlen ${n} Videofragen.`,
+      ewImgAlt: { lead: "Lead-Wettkampf an einer großen Außenkletterwand, davor Zuschauer auf Tribünen", boulder: "Siegerehrung bei der Deutschen Meisterschaft Bouldern vor Publikum" },
+      ewImgCredit: { lead: "Foto: Jürgen Fischer, Balance Art Fotografie", boulder: "" },
       resetConfirm: "Gesamten Lernfortschritt in diesem Browser löschen?",
       setupExam: "Prüfung einstellen", setupLearn: "Lernmodus",
       rbLine: (n) => (n > 1 ? "Regelwerke" : "Regelwerk"), change: "ändern",
@@ -191,6 +193,8 @@
       ewChoose: (d) => `Briefing ${d}`, ewJudge: { lead: "for route judges", boulder: "for boulder judges" },
       ewLink: "Link to share", ewCopy: "Copy link", ewCopied: "Link copied", ewStart: "Start briefing", ewOther: "Other discipline",
       ewVideoOff: (n) => `Without internet ${n} video questions are left out.`,
+      ewImgAlt: { lead: "Lead competition on a large outdoor climbing wall with spectators in the stands", boulder: "Award ceremony at the German Bouldering Championship in front of spectators" },
+      ewImgCredit: { lead: "Photo: Jürgen Fischer, Balance Art Fotografie", boulder: "" },
       resetConfirm: "Delete all learning progress stored in this browser?",
       setupExam: "Set up exam", setupLearn: "Learning mode",
       rbLine: (n) => (n > 1 ? "Rulebooks" : "Rulebook"), change: "change",
@@ -1116,10 +1120,11 @@
       app.innerHTML = `
         <div class="section-title" style="margin-top:12px"><h1 style="margin:0">${t.ewTitleD(t.disc[d])}</h1></div>
         <div class="card stack">
+          <figure class="ew-hero"><img src="img/einweisung-${d}.jpg" alt="${esc(t.ewImgAlt[d])}" width="1200" height="${d === "lead" ? 800 : 675}" decoding="async" style="object-position:${d === "lead" ? "50% 45%" : "20% 75%"}">
+            ${t.ewImgCredit[d] ? `<figcaption>${esc(t.ewImgCredit[d])}</figcaption>` : ""}</figure>
           <p style="margin:0"><b>${t.ewTitle}</b> · ${t.ewJudge[d]}</p>
           <p style="margin:0">${t.ewIntroD(ids.length)}</p>
           ${missing ? `<p class="hint">${t.ewVideoOff(missing)}</p>` : ""}
-          ${copyRow(d)}
           <div class="actions">
             <button class="btn secondary" type="button" id="otherBtn">${t.ewOther}</button>
             <button class="btn" type="button" id="ewGo" ${ids.length ? "" : "disabled"}>${t.ewStart}</button>
