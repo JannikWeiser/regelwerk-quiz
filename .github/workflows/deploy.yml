@@ -23,8 +23,20 @@ jobs:
       - name: Nur auszuliefernde Dateien sammeln
         run: |
           mkdir _site
-          cp -R index.html viewer.html impressum.html datenschutz.html styles.css app.js plan.js sw.js manifest.webmanifest CNAME icons regelwerke vendor _site/
+          cp -R index.html viewer.html impressum.html datenschutz.html styles.css app.js plan.js sw.js manifest.webmanifest CNAME icons img regelwerke vendor _site/
           mkdir _site/data && cp data/questions.js data/links.js data/sections.json _site/data/
+      - name: Offline-Cache vollständig ausgeliefert?
+        # Fehlt eine Datei aus sw.js, schlägt die Installation des Service Workers fehl
+        # und installierte Apps/Browser bleiben auf der alten Version hängen.
+        run: |
+          node -e '
+            const fs = require("fs");
+            const src = fs.readFileSync("_site/sw.js", "utf8");
+            const list = JSON.parse(src.match(/const ASSETS = (\[[\s\S]*?\]);/)[1]);
+            const missing = list.filter((u) => u !== "./" && !fs.existsSync("_site/" + u));
+            if (missing.length) { console.error("Fehlt in _site:", missing.join(", ")); process.exit(1); }
+            console.log(list.length + " Cache-Dateien vorhanden");
+          '
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site

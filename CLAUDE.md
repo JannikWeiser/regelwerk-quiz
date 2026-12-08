@@ -17,7 +17,7 @@ Das Skript führt in fester Reihenfolge aus und bricht bei jedem Fehler ab:
 - Der Pre-Commit-Hook `.githooks/pre-commit` führt das automatisch aus. Nach einem frischen Klon einmal aktivieren: `git config core.hooksPath .githooks` – vor dem Commit prüfen, dass `git config core.hooksPath` `.githooks` ausgibt.
 - Veröffentlicht wird ausschließlich über `.github/workflows/deploy.yml` (GitHub Pages, Quelle „GitHub Actions“): Die Action führt `sh tools/build.sh` aus und lädt nur die auszuliefernden Dateien hoch. Schlägt die Prüfung fehl, bleibt die alte Version online. Nach dem Push den Lauf ansehen: `gh run list -L 1 --workflow deploy.yml`.
 - Erzeugte Dateien (`data/questions.js`, `data/links.js`, `data/sections.json`, `sw.js`) sind nicht im Git (siehe `.gitignore`) und werden nie von Hand bearbeitet.
-- Neue Datei, die ausgeliefert werden soll? In `deploy.yml` (Schritt „Nur auszuliefernde Dateien sammeln“) **und** in `tools/build_sw.py` (`PATTERNS`) eintragen.
+- Neue Datei, die ausgeliefert werden soll? In `deploy.yml` (Schritt „Nur auszuliefernde Dateien sammeln“) **und** in `tools/build_sw.py` (`PATTERNS`) eintragen. Die Action bricht ab, wenn eine Datei aus `sw.js` nicht ausgeliefert wird (sonst bliebe der Offline-Cache auf der alten Version hängen).
 - Lokal testen: `sh tools/build.sh && node tools/serve.mjs` → http://localhost:8765
 
 ## Inhalt
