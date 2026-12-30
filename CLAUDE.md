@@ -20,6 +20,10 @@ Das Skript führt in fester Reihenfolge aus und bricht bei jedem Fehler ab:
 - Neue Datei, die ausgeliefert werden soll? In `deploy.yml` (Schritt „Nur auszuliefernde Dateien sammeln“) **und** in `tools/build_sw.py` (`PATTERNS`) eintragen. Die Action bricht ab, wenn eine Datei aus `sw.js` nicht ausgeliefert wird (sonst bliebe der Offline-Cache auf der alten Version hängen).
 - Lokal testen: `sh tools/build.sh && node tools/serve.mjs` → http://localhost:8765
 
+## Design
+
+- Look wie der TI-Rechner (Vorgabe Projektinhaber, 2026-12-30): kühles Grau, flache Karten mit 1-px-Rahmen ohne Schatten, Bedienelemente in Dunkelgrau (`--accent`), Orange (`--brand`) nur als Markenfarbe (Schriftzug, Fortschrittsbalken, Ergebniskarte). Nicht auf das grüne Design-System zurückstellen. Farben nur über die Tokens am Anfang von `styles.css`, immer hell und dunkel.
+
 ## Inhalt
 
 - Quelle der Fragen: `data/questions/*.json` (eine Frage pro Zeile). Diese Dateien bearbeitet auch der Admin-Bereich (Repo `comptools-admin`, Ordner `~/Desktop/Claude/Comptools_Admin`) per GitHub-API – vor eigenen Änderungen immer `git pull`.

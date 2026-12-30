@@ -65,7 +65,7 @@
   // ---------- Oberflächentexte (DE/EN) – die Fragen bleiben in der Sprache ihres Regelwerks ----------
   const I18N = {
     de: {
-      htmlTitle: "Regelwerk-Quiz Klettern", brand: "Regelwerk-Quiz",
+      htmlTitle: "Regelwerk-Quiz Klettern", brand: "<span>Regelwerk</span>-Quiz",
       metaDesc: "Lern- und Prüfungsquiz für Schiedsrichterinnen und Schiedsrichter im Klettern: Lead, Boulder, Speed, Team Speed und Allgemeine Regeln – nach DAV- und World-Climbing-Regelwerk.",
       homeAria: "Zur Startseite", themeAria: "Farbschema wechseln",
       footerNote: "Inoffizielles Lernquiz für Schiedsrichterinnen und Schiedsrichter. Verbindlich sind allein die jeweils veröffentlichten Regelwerke (DAV bzw. World Climbing).",
@@ -163,7 +163,7 @@
       dur: (m, s) => (m ? `${m} ${m === 1 ? "Minute" : "Minuten"}${s ? ` und ${s} ${s === 1 ? "Sekunde" : "Sekunden"}` : ""}` : `${s} ${s === 1 ? "Sekunde" : "Sekunden"}`),
     },
     en: {
-      htmlTitle: "Climbing Rules Quiz", brand: "Rules Quiz",
+      htmlTitle: "Climbing Rules Quiz", brand: "<span>Rules</span> Quiz",
       metaDesc: "Learning and exam quiz for climbing competition judges: lead, boulder, speed, team speed and general rules – based on the DAV and World Climbing rulebooks.",
       homeAria: "Go to start page", themeAria: "Toggle colour scheme",
       footerNote: "Unofficial learning quiz for judges. Only the officially published rulebooks (DAV or World Climbing) are binding.",
@@ -674,22 +674,22 @@
       <div class="section-title"><h2>${t.step2}</h2></div>
       <div class="modes">
         <button class="mode" data-mode="learn" type="button">
-          <span class="icon" aria-hidden="true">✎</span>
+          <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 21H20v-3"/></svg></span>
           <strong>${t.modeLearn}</strong>
           <span class="desc">${t.modeLearnDesc}</span>
         </button>
         <button class="mode" data-mode="exam" type="button">
-          <span class="icon" aria-hidden="true">⏱</span>
+          <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.5 1.5M9.5 2.5h5"/></svg></span>
           <strong>${t.modeExam}</strong>
           <span class="desc">${t.modeExamDesc}</span>
         </button>
         <button class="mode" data-mode="review" type="button" ${weak ? "" : "disabled"}>
-          <span class="icon" aria-hidden="true">↻</span>
+          <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 11.5A8 8 0 1 0 18 17.3"/><path d="M20.5 5.5v6h-6"/></svg></span>
           <strong>${t.modeReview}</strong>
           <span class="desc">${t.reviewDesc(weak)}</span>
         </button>
         ${load(OFFICIAL_KEY, null) ? `<button class="mode" data-mode="official" type="button">
-          <span class="icon" aria-hidden="true">⚿</span>
+          <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="4.5"/><path d="M11.3 11.7 20 3M16 7l3 3"/></svg></span>
           <strong>${t.offResumeTitle}</strong>
           <span class="desc">${t.offDesc}</span>
         </button>` : ""}

@@ -11,7 +11,7 @@
     body { min-height: 100vh; background: var(--surface-2); }
     .vbar {
       position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
-      padding: 8px 12px; background: var(--surface); border-bottom: 1px solid var(--border); box-shadow: var(--shadow);
+      padding: 8px 12px; background: var(--surface); border-bottom: 1px solid var(--border);
     }
     .vbar .title { font-weight: 700; font-size: .95rem; flex: 1 1 160px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .vbar .grp { display: inline-flex; align-items: center; gap: 4px; }
@@ -19,7 +19,7 @@
     .vbar .ghost { min-height: 40px; min-width: 40px; }
     .vbar a.ghost { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
     #pages { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 16px 8px 40px; }
-    .pg { position: relative; background: #fff; box-shadow: var(--shadow); border-radius: 4px; overflow: hidden; }
+    .pg { position: relative; background: #fff; border: 1px solid var(--border); border-radius: 4px; overflow: hidden; }
     .pg canvas { display: block; width: 100%; height: 100%; }
     .pg.target { outline: 3px solid var(--accent); outline-offset: 3px; }
     .pg .num { position: absolute; right: 8px; bottom: 6px; font-size: .75rem; color: #666; background: rgba(255,255,255,.8); padding: 0 6px; border-radius: 6px; }
