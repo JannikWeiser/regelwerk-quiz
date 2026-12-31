@@ -102,32 +102,50 @@
         s.el.style.width = Math.floor(s.w * scale) + "px";
         s.el.style.height = Math.floor(s.h * scale) + "px";
       });
-      rendered = {};
-      slots.forEach(function (s) { var c = s.el.querySelector("canvas"); if (c) c.remove(); });
+      Object.keys(rendered).forEach(function (k) { release(+k); });
       observe();
+    }
+
+    // Seiten außerhalb der Umgebung wieder freigeben (iPhones haben wenig Speicher für Zeichenflächen)
+    function release(n) {
+      if (!rendered[n]) return;
+      var r = rendered[n]; delete rendered[n];
+      if (r.task) r.task.cancel();
+      var c = slots[n - 1].el.querySelector("canvas");
+      if (c) { c.width = c.height = 0; c.remove(); }
+    }
+    function tidy() {
+      var near = {};
+      Object.keys(visible).forEach(function (k) { for (var i = +k - KEEP; i <= +k + KEEP; i++) near[i] = 1; });
+      Object.keys(rendered).forEach(function (k) { if (!near[k]) release(+k); });
     }
 
     function render(n) {
       if (rendered[n]) return;
-      rendered[n] = true;
+      var job = rendered[n] = {};
       pdf.getPage(n).then(function (page) {
+        if (rendered[n] !== job) return; // inzwischen freigegeben oder Zoom geändert
         var dpr = Math.min(window.devicePixelRatio || 1, 2);
         var vp = page.getViewport({ scale: scale * dpr });
         var canvas = document.createElement("canvas");
         canvas.width = Math.floor(vp.width); canvas.height = Math.floor(vp.height);
         slots[n - 1].el.insertBefore(canvas, slots[n - 1].el.firstChild);
-        page.render({ canvasContext: canvas.getContext("2d"), viewport: vp }).promise.then(function () { if (pinned) goTo(pinned); });
-      });
+        job.task = page.render({ canvasContext: canvas.getContext("2d"), viewport: vp });
+        return job.task.promise.then(function () { job.task = null; if (pinned) goTo(pinned); });
+      }).catch(function () { if (rendered[n] === job) release(n); }); // abgebrochen/fehlgeschlagen: beim nächsten Anzeigen erneut
     }
 
-    var io;
+    var io, visible = {}, KEEP = 3;
     function observe() {
       if (io) io.disconnect();
+      visible = {};
       io = new IntersectionObserver(function (entries) {
         entries.forEach(function (e) {
           var n = +e.target.dataset.n;
-          if (e.isIntersecting) { render(n); if (n > 1) render(n - 1); if (n < slots.length) render(n + 1); }
+          if (e.isIntersecting) { visible[n] = 1; render(n); if (n > 1) render(n - 1); if (n < slots.length) render(n + 1); }
+          else delete visible[n];
         });
+        tidy();
       }, { rootMargin: "600px 0px" });
       slots.forEach(function (s) { io.observe(s.el); });
     }
@@ -155,7 +173,7 @@
     document.getElementById("zoomIn").addEventListener("click", function () { zoom(1.25); });
     document.getElementById("zoomOut").addEventListener("click", function () { zoom(0.8); });
 
-    pdfjsLib.getDocument({ url: doc.file, disableRange: true, disableStream: true }).promise.then(function (p) {
+    pdfjsLib.getDocument({ url: doc.file, disableRange: true, disableStream: true, isEvalSupported: false }).promise.then(function (p) {
       pdf = p;
       document.getElementById("pageCount").textContent = T.of + " " + pdf.numPages;
       return pdf.getPage(1);

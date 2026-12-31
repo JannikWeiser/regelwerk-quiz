@@ -25,7 +25,7 @@ Inoffizielles Lernangebot. Verbindlich sind allein die jeweils veröffentlichten
 - `regelwerke/` enthält die veröffentlichten PDFs (DAV 27.1, WC Competition Rules, Event Regulations, Errata, WCE Youth Series/Championship). Der Judge Guide wird nicht veröffentlicht.
 - `viewer.html?doc=<dav|cr|er|errata|eys|eych>&page=<n>` zeigt ein PDF mit pdf.js (`vendor/pdfjs`, Apache 2.0) und springt zur Seite. Klick auf einen Regelverweis in der Auflösung öffnet den Viewer im Quiz.
 - `data/links.js` ordnet jedem Verweis die PDF-Seite zu (erzeugt, nicht von Hand bearbeiten).
-- Offline/App: `manifest.webmanifest` + `sw.js` (Service Worker, speichert alle Dateien inkl. PDFs; erzeugt, nicht von Hand bearbeiten).
+- Offline/App: `manifest.webmanifest` + `sw.js` (Service Worker, speichert alle Dateien inkl. PDFs; erzeugt, nicht von Hand bearbeiten). Zwei Caches: Quiz und Fragen (bei jeder Veröffentlichung neu, rund 1 MB) und PDFs/pdf.js (rund 5 MB, nur bei Änderungen dort neu).
 
 ## Bauen und Veröffentlichen
 

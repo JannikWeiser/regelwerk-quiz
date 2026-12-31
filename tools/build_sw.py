@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """Erzeugt sw.js mit der Liste aller Dateien für die Offline-Nutzung.
 
-Die Cache-Version ist ein Hash über alle Dateien – nach jeder Änderung
-einfach erneut ausführen:  python3 tools/build_sw.py
+Zwei Caches: "rwq-<hash>" für Quiz und Fragen (bei jeder Änderung neu) und
+"rwq-lib-<hash>" für die großen, seltenen Dateien (PDFs, pdf.js) – der bleibt bei
+neuen Fragen erhalten und wird nur neu geladen, wenn sich dort etwas ändert.
+Nach jeder Änderung einfach erneut ausführen:  python3 tools/build_sw.py
 """
 import hashlib, json, pathlib, sys
 
@@ -11,24 +13,35 @@ PATTERNS = ["index.html", "viewer.html", "impressum.html", "datenschutz.html", "
             "manifest.webmanifest", "data/questions.js", "data/links.js", "regelwerke/*.pdf", "vendor/pdfjs/*.js", "icons/*", "img/*"]
 
 files = sorted({p.relative_to(ROOT).as_posix() for pat in PATTERNS for p in ROOT.glob(pat) if p.is_file()})
-h = hashlib.sha256()
-for f in files:
-    h.update(f.encode()); h.update((ROOT / f).read_bytes())
-version = h.hexdigest()[:12]
+LIB = ("regelwerke/", "vendor/")
+def digest(names):
+    h = hashlib.sha256()
+    for f in names:
+        h.update(f.encode()); h.update((ROOT / f).read_bytes())
+    return h.hexdigest()[:12]
+version = digest(files)
+lib_version = digest([f for f in files if f.startswith(LIB)])
 assets = ["./"] + files
 
 sw = f"""// Automatisch erzeugt von tools/build_sw.py – nicht von Hand bearbeiten.
 const CACHE = "rwq-{version}";
+const LIB = "rwq-lib-{lib_version}"; // PDFs und pdf.js: bleibt bei neuen Fragen erhalten
 const ASSETS = {json.dumps(assets, indent=0)};
+const isLib = (u) => /^(regelwerke|vendor)\//.test(u);
+const fresh = (u) => new Request(u, {{ cache: "reload" }});
 
 self.addEventListener("install", (ev) => {{
-  ev.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS.map((u) => new Request(u, {{ cache: "reload" }})))));
+  ev.waitUntil(Promise.all([
+    caches.open(CACHE).then((c) => c.addAll(ASSETS.filter((u) => !isLib(u)).map(fresh))),
+    // Nur fehlende Dateien laden; nach einem Abbruch geht es beim nächsten Mal dort weiter
+    caches.open(LIB).then((c) => Promise.all(ASSETS.filter(isLib).map((u) => c.match(u).then((hit) => hit || c.add(fresh(u)))))),
+  ]));
 }});
 
 self.addEventListener("activate", (ev) => {{
   ev.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k.startsWith("rwq-") && k !== CACHE).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith("rwq-") && k !== CACHE && k !== LIB).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 }});
@@ -40,9 +53,9 @@ self.addEventListener("fetch", (ev) => {{
   if (req.method !== "GET" || new URL(req.url).origin !== location.origin) return;
   ev.respondWith(
     caches.open(CACHE).then((c) =>
-      c.match(req, {{ ignoreSearch: req.mode === "navigate" }}).then((hit) =>
-        hit || fetch(req).catch(() => (req.mode === "navigate" ? c.match("./") : Response.error()))
-      )
+      c.match(req, {{ ignoreSearch: req.mode === "navigate" }})
+        .then((hit) => hit || caches.open(LIB).then((l) => l.match(req)))
+        .then((hit) => hit || fetch(req).catch(() => (req.mode === "navigate" ? c.match("./") : Response.error())))
     )
   );
 }});

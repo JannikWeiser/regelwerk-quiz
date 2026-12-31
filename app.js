@@ -1466,7 +1466,7 @@
     let reloaded = false, updateClicked = false;
     const hadController = !!navigator.serviceWorker.controller;
     navigator.serviceWorker.addEventListener("controllerchange", () => {
-      if (reloaded || !hadController) return; reloaded = true;
+      if (reloaded || (!hadController && !updateClicked)) return; reloaded = true;
       if (session && !session.finished && !updateClicked) return; // laufende Sitzung nicht ungefragt unterbrechen
       location.reload();
     });
