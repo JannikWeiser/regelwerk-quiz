@@ -50,7 +50,7 @@ Damit das nie vergessen wird:
 ## Videofragen
 
 - Eine Frage mit `"v": {"f": "quiz/<uuid>.mp4", "from": 2, "to": 8}` ist eine Videofrage (`from`/`to` optional, Sekunden). Sonst gleiche Felder wie Textfragen; Regelwerk und Bereich wie gewohnt.
-- Videos liegen in Google Drive (Ordner „comptools – Quiz-Videos“, verbunden im Admin unter „Einstellungen“) und werden über den Admin-Worker von `https://comptools-admin.klettern.workers.dev/media/…` ausgeliefert (Besucher haben keinen Kontakt zu Google) – **nur online**, nicht im Offline-Cache. Lokal (`localhost`) kommen sie vom lokalen Admin-Worker (`http://localhost:8787`).
+- Videos liegen in Google Drive (Ordner „comptools – Quiz-Videos“, verbunden im Admin unter „Einstellungen“) und werden über den Admin-Worker von `https://media.comptools.cloud/media/…` (mit Zwischenspeicher bei Cloudflare) ausgeliefert (Besucher haben keinen Kontakt zu Google) – **nur online**, nicht im Offline-Cache. Lokal (`localhost`) kommen sie vom lokalen Admin-Worker (`http://localhost:8787`).
 - Im Quiz: Auswahl „Fragenart“ mit Schaltern **Textfragen** / **Videofragen** (beide = gemischt), zusätzlich Bereiche und Schwierigkeit wie gewohnt. Erscheint erst, wenn es Videofragen im gewählten Regelwerk gibt. Offline ist „Videofragen“ gesperrt; scheitert ein Video, erscheint ein Hinweis.
 - Anlegen im Admin: „Videofragen anlegen“ → Video wählen, Ausschnitt setzen, Wertung als Ja/Nein-Flags wählen (z. B. Top/kein Top, Zone/keine Zone, Plus/kein Plus, Versuch ja/nein, Out of Bounds ja/nein, Fehlstart, Sturz). Alle Videofragen sind regelwerksübergreifend (`all` + Übersetzung `tr`, die Wertung ist überall gleich) und erscheinen in jedem gewählten Regelwerk – bei World Climbing auf Englisch, bei DAV auf Deutsch. Videos nur als MP4 (H.264); andere Formate (MOV, WebM, HEVC) wandelt der Admin beim Hochladen im Browser um. Je Flag entsteht eine Frage mit richtiger Antwort, Erklärung und Regelverweis – alle in einem Commit.
 - Das Video bleibt beim Antworten erhalten (läuft weiter), „Szene erneut abspielen“ springt zum Start des Ausschnitts.
@@ -94,7 +94,7 @@ Jede Frage hat drei Angaben:
   - **Seltenheit in der Praxis:** 0 bei jedem Wettkampf · 1 gelegentlich · 2 selten
   - Punkte = Fundstelle + Denkschritt + 2 × Seltenheit (0–8). Ab 6 Punkten eine Stufe höher, bei 0–1 Punkten eine Stufe tiefer (`SHIFT_UP`/`SHIFT_DOWN` in `app.js`).
 - `stufe` (optional, 1–3) – manuelle Festlegung, hat Vorrang.
-- **Stufe aus den Antworten:** Sobald je Gruppe (Regelwerk + Bereich) mind. 10 Fragen je mind. 20 anonyme Antworten haben, ersetzt die Fehlerquote die Punkte-Stufe: schwerste 10 % Experte, leichteste 50 % Grundlagen, Rest Fortgeschritten. Das Quiz holt die Stufen stündlich vom Admin-Worker (`/api/public/levels`) und merkt sich den letzten Stand für offline. `stufe` hat weiterhin Vorrang.
+- **Stufe aus den Antworten:** Sobald je Gruppe (Regelwerk + Bereich) mind. 10 Fragen je mind. 20 anonyme Antworten von mind. 3 Tagen haben (höchstens 50 zählen je Frage und Tag), ersetzt die Fehlerquote die Punkte-Stufe: schwerste 10 % Experte, leichteste 50 % Grundlagen, Rest Fortgeschritten. Das Quiz holt die Stufen stündlich vom Admin-Worker (`/api/public/levels`) und merkt sich den letzten Stand für offline. `stufe` hat weiterhin Vorrang.
 
 Mehrfachauswahl zählt nicht.
 

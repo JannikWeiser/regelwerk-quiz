@@ -485,7 +485,7 @@
 
   // ---------- Videos (nur online; werden nicht offline gespeichert) ----------
   // Lokal (tools/serve.mjs + Admin per wrangler dev) kommen die Videos vom lokalen Admin-Worker
-  const VIDEO_BASE = location.hostname === "localhost" ? "http://localhost:8787/media/" : "https://comptools-admin.klettern.workers.dev/media/";
+  const VIDEO_BASE = location.hostname === "localhost" ? "http://localhost:8787/media/" : "https://media.comptools.cloud/media/";
   const kindOf = (q) => (q.v ? "video" : q.t ? "topo" : q.pl ? "plan" : "text");
   const MEDIA_BASE = VIDEO_BASE;
   let videoBox = null, videoFor = null;
